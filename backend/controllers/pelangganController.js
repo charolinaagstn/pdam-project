@@ -71,7 +71,7 @@ exports.uploadExcel = (req, res) => {
 exports.kirimPesan = async (req, res) => {
     const pelanggan = await new Promise((resolve, reject) => {
         db.all("SELECT * FROM pelanggan", (err, rows) => {
-            if (err) reject(err);
+            if (err) return reject(err);
             resolve(rows);
         });
     });
