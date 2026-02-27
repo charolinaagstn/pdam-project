@@ -81,8 +81,11 @@ exports.kirimPesan = async (req, res) => {
 Terdapat tunggakan sebesar Rp ${p.total}.
 Mohon segera melakukan pembayaran.`;
 
+        const hp = formatNomor(p.hp);
+        if (!hp) continue;
+
         try {
-            await client.sendMessage(p.hp + "@c.us", pesan);
+            await client.sendMessage(hp + "@c.us", pesan);
 
             db.run(
                 "INSERT INTO pengiriman (nama, hp, pesan, status) VALUES (?, ?, ?, ?)",
