@@ -1,68 +1,72 @@
+import { useState, useEffect } from "react";
 import logo from "../assets/logo.png";
 
 export default function Header() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');
-        .header {
-          display: flex; align-items: center; justify-content: space-between;
-          padding: 14px 32px;
-          background: #fff;
-          border-bottom: 1px solid #e4eaf8;
-          position: sticky; top: 0; z-index: 100;
-          box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          animation: hd-in 0.5s ease both;
-        }
-        @keyframes hd-in { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
-        .hd-left { display:flex; align-items:center; gap:14px; }
-        .hd-logo { height:36px; object-fit:contain; }
-        .hd-logo-fallback {
-          width:38px; height:38px;
-          background:linear-gradient(135deg,#3b6ff0,#6b93f7);
-          border-radius:11px; display:flex; align-items:center; justify-content:center;
-          box-shadow:0 4px 12px rgba(59,111,240,0.25); font-size:18px;
-        }
-        .hd-divider { width:1px; height:28px; background:#e4eaf8; }
-        .hd-title { font-family:'Sora',sans-serif; font-size:15px; font-weight:700; color:#0f172a; }
-        .hd-sub   { font-size:12px; color:#8e98b5; margin-top:2px; }
-        .hd-right { display:flex; align-items:center; gap:10px; }
-        .hd-date  { display:flex; align-items:center; gap:7px; background:#f8faff; border:1px solid #e4eaf8; border-radius:10px; padding:7px 14px; font-size:12.5px; color:#4b5675; }
-        .hd-dot   { width:6px; height:6px; border-radius:50%; background:#16a34a; box-shadow:0 0 0 2px #dcfce7; animation:dp 2s infinite; }
-        @keyframes dp { 0%,100%{box-shadow:0 0 0 2px #dcfce7} 50%{box-shadow:0 0 0 4px #bbf7d0} }
-        .hd-avatar { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#3b6ff0,#8b5cf6); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:white; cursor:pointer; }
-      `}</style>
-
-      <header className="header">
-        <div className="hd-left">
-          <img
-            src={logo}
-            alt="Logo"
-            className="hd-logo"
-            onError={(e) => {
-              e.target.style.display = "none";
-              e.target.nextSibling.style.display = "flex";
-            }}
-          />
-          <div className="hd-logo-fallback" style={{ display: "none" }}>💧</div>
-          <div className="hd-divider" />
-          <div>
-            <div className="hd-title">Dashboard Monitoring Penagihan</div>
-            <div className="hd-sub">Sistem Informasi Tunggakan Pelanggan</div>
-          </div>
+    <header
+      className={`flex items-center justify-between px-8 py-3 sticky top-0 z-[100] animate-[slideDown_0.5s_ease_both] font-[Plus_Jakarta_Sans,sans-serif] rounded-2xl transition-all duration-300 ${
+        scrolled
+          ? "bg-white/60 backdrop-blur-xl border border-white/40 shadow-[0_4px_24px_rgba(59,111,240,0.08)]"
+          : "bg-white border border-slate-200 shadow-sm"
+      }`}
+    >
+      {/* Left */}
+      <div className="flex items-center gap-4">
+        <img
+          src={logo}
+          alt="Logo"
+          className="w-12 h-12 object-contain"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+            e.currentTarget.nextSibling.style.display = "flex";
+          }}
+        />
+        <div
+          className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-400 rounded-xl items-center justify-center shadow-md text-lg hidden"
+        >
+          💧
         </div>
 
-        <div className="hd-right">
-          <div className="hd-date">
-            <span className="hd-dot" />
-            {new Date().toLocaleDateString("id-ID", {
-              weekday: "long", day: "numeric", month: "long", year: "numeric",
-            })}
+        <div className="w-px h-7 bg-slate-200/70" />
+
+        <div>
+          <div className="font-[Sora,sans-serif] text-[14.5px] font-bold text-slate-900 tracking-tight">
+            Dashboard Monitoring Penagihan
           </div>
-          <div className="hd-avatar">AD</div>
+          <div className="text-[11.5px] text-slate-400 mt-0.5">
+            Sistem Informasi Tunggakan Pelanggan
+          </div>
         </div>
-      </header>
-    </>
+      </div>
+
+      {/* Right */}
+      <div className="flex items-center gap-2.5">
+        <div className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] transition-all duration-300 ${
+          scrolled
+            ? "bg-white/50 border border-white/50 text-slate-600 backdrop-blur-sm"
+            : "bg-slate-50 border border-slate-200 text-slate-600"
+        }`}>
+          <span className="w-1.5 h-1.5 rounded-full bg-green-500 shadow-[0_0_0_2px_#dcfce7] animate-pulse" />
+          {new Date().toLocaleDateString("id-ID", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+        </div>
+
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3b6ff0] to-[#6b93f7] flex items-center justify-center text-[12px] font-bold text-white cursor-pointer select-none shadow-md hover:shadow-lg transition-shadow duration-200">
+          AD
+        </div>
+      </div>
+    </header>
   );
 }

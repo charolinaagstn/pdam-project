@@ -4,8 +4,8 @@ import {
 } from "recharts";
 
 const COLOR = {
-  1: { bar: "#d97706", soft: "#fef3c7" },
-  2: { bar: "#ea580c", soft: "#fff0e6" },
+  1: { bar: "#6EA8FE", soft: "#fef3c7" },
+  2: { bar: "#6EA8FE", soft: "#fff0e6" },
   3: { bar: "#dc2626", soft: "#fee2e2" },
 };
 

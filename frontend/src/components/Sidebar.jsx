@@ -16,17 +16,21 @@ export default function Sidebar({ collapsed, setCollapsed }) {
 
         .sidebar {
           width: ${collapsed ? "64px" : "240px"};
-          min-height: 100vh;
+          height: 100vh;
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 50;
           background: #fff;
           border-right: 1px solid #e4eaf8;
           display: flex;
           flex-direction: column;
           flex-shrink: 0;
-          /* IMPORTANT: prevent sidebar from pushing content right */
           transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
           box-shadow: 2px 0 16px rgba(59,111,240,0.05);
           font-family: 'Plus Jakarta Sans', sans-serif;
           overflow: hidden;
+          overflow-y: auto;
         }
 
         /* ── Brand area ── */
@@ -113,6 +117,70 @@ export default function Sidebar({ collapsed, setCollapsed }) {
           transition:max-width 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.2s;
         }
 
+        /* ── Decoration area ── */
+        .sb-deco {
+          padding: 16px 14px;
+          overflow: hidden;
+          max-width: ${collapsed ? "0" : "240px"};
+          opacity: ${collapsed ? "0" : "1"};
+          transition: max-width 0.3s, opacity 0.2s;
+        }
+        .sb-deco-card {
+          background: linear-gradient(135deg, #edf1fe 0%, #dbeafe 100%);
+          border-radius: 12px;
+          padding: 16px 14px;
+          position: relative;
+          overflow: hidden;
+        }
+        .sb-deco-card::before {
+          content: '';
+          position: absolute;
+          top: -20px; right: -20px;
+          width: 70px; height: 70px;
+          background: radial-gradient(circle, rgba(59,111,240,0.15) 0%, transparent 70%);
+          border-radius: 50%;
+        }
+        .sb-deco-card::after {
+          content: '';
+          position: absolute;
+          bottom: -15px; left: -10px;
+          width: 50px; height: 50px;
+          background: radial-gradient(circle, rgba(107,147,247,0.12) 0%, transparent 70%);
+          border-radius: 50%;
+        }
+        .sb-deco-icon {
+          width: 32px; height: 32px;
+          background: linear-gradient(135deg, #3b6ff0, #6b93f7);
+          border-radius: 8px;
+          display: flex; align-items: center; justify-content: center;
+          margin-bottom: 10px;
+          box-shadow: 0 2px 8px rgba(59,111,240,0.25);
+        }
+        .sb-deco-title {
+          font-size: 11.5px;
+          font-weight: 700;
+          color: #1e3a5f;
+          margin-bottom: 4px;
+        }
+        .sb-deco-desc {
+          font-size: 10px;
+          color: #5b7db1;
+          line-height: 1.4;
+        }
+
+        /* collapsed decoration */
+        .sb-deco-mini {
+          display: flex;
+          justify-content: center;
+          padding: 12px 0;
+        }
+        .sb-deco-mini-dot {
+          width: 28px; height: 28px;
+          background: linear-gradient(135deg, #edf1fe, #dbeafe);
+          border-radius: 8px;
+          display: flex; align-items: center; justify-content: center;
+        }
+
         /* ── Footer ── */
         .sb-footer {
           padding:14px 16px;
@@ -122,7 +190,6 @@ export default function Sidebar({ collapsed, setCollapsed }) {
           max-width:${collapsed?"0":"240px"};
           opacity:${collapsed?"0":"1"};
           transition:max-width 0.3s, opacity 0.2s;
-          /* keep footer height even when hidden */
           height:44px; display:flex; align-items:center;
         }
       `}</style>
@@ -158,6 +225,29 @@ export default function Sidebar({ collapsed, setCollapsed }) {
             </NavLink>
           ))}
         </nav>
+
+        {/* Decoration */}
+        {collapsed ? (
+          <div className="sb-deco-mini">
+            <div className="sb-deco-mini-dot">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="#3b6ff0">
+                <path d="M12 2C12 2 4 10 4 15a8 8 0 0016 0C20 10 12 2 12 2z"/>
+              </svg>
+            </div>
+          </div>
+        ) : (
+          <div className="sb-deco">
+            <div className="sb-deco-card">
+              <div className="sb-deco-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                  <path d="M12 2C12 2 4 10 4 15a8 8 0 0016 0C20 10 12 2 12 2z"/>
+                </svg>
+              </div>
+              <div className="sb-deco-title">Layanan Air Bersih</div>
+              <div className="sb-deco-desc">Monitoring & penagihan tunggakan pelanggan PDAM.</div>
+            </div>
+          </div>
+        )}
 
         {/* Footer */}
         <div className="sb-footer">© {new Date().getFullYear()} PDAM Tirta Musi</div>

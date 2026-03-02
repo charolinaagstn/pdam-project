@@ -16,7 +16,7 @@ function App() {
   
   <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
-  <div className={`flex-1 transition-all duration-300 ${collapsed ? "ml-20" : "ml-0"} p-8`}>
+  <div className={`flex-1 transition-all duration-300 p-8`} style={{ marginLeft: collapsed ? '64px' : '240px' }}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/pelanggan" element={<Pelanggan />} />
