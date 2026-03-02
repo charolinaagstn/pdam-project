@@ -1,11 +1,501 @@
+/* ── Import Font (sekali saja, tidak perlu duplikasi di komponen) ── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');
+
 @import "tailwindcss";
 
-@keyframes fadeIn {
+/* ── Tema Kustom Tailwind v4 ── */
+@theme {
+  --font-utama: 'Plus Jakarta Sans', sans-serif;
+  --font-judul: 'Sora', sans-serif;
+}
+
+
+/* ══════════════════════════════════════════════
+   ANIMASI
+   ══════════════════════════════════════════════ */
+
+@keyframes masuk-pudar {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
 
-@keyframes rowIn {
+@keyframes masuk-baris {
   from { opacity: 0; transform: translateX(-6px); }
   to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes masuk-naik {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes masuk-grafik {
+  to { opacity: 1; }
+}
+
+@keyframes geser-turun {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ══════════════════════════════════════════════
+   BILAH SISI (Sidebar)
+   ══════════════════════════════════════════════ */
+
+.bilah-sisi {
+  width: 240px;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  background: #fff;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 2px 0 16px rgba(37, 99, 235, 0.04);
+  font-family: var(--font-utama);
+  overflow: hidden;
+  overflow-y: auto;
+}
+
+.bilah-sisi[data-rapat="true"] {
+  width: 64px;
+}
+
+/* ── Merek ── */
+
+.sisi-merek {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0 14px;
+  gap: 10px;
+  justify-content: flex-start;
+}
+
+.bilah-sisi[data-rapat="true"] .sisi-merek {
+  justify-content: center;
+}
+
+.sisi-logo {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+}
+
+.sisi-teks {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  max-width: 200px;
+  opacity: 1;
+  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s;
+}
+
+.bilah-sisi[data-rapat="true"] .sisi-teks {
+  max-width: 0;
+  opacity: 0;
+}
+
+.sisi-nama {
+  font-family: var(--font-judul);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.sisi-keterangan {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+.sisi-tombol {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  transition: all 0.2s;
+  margin-left: auto;
+}
+
+.bilah-sisi[data-rapat="true"] .sisi-tombol {
+  margin-left: 0;
+}
+
+.sisi-tombol:hover {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
+}
+
+/* ── Navigasi ── */
+
+.sisi-navigasi {
+  flex: 1;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sisi-label-grup {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  padding: 6px 8px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 200px;
+  opacity: 1;
+  transition: max-width 0.3s, opacity 0.2s;
+}
+
+.bilah-sisi[data-rapat="true"] .sisi-label-grup {
+  max-width: 0;
+  opacity: 0;
+}
+
+.sisi-tautan {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+  text-decoration: none;
+  transition: all 0.18s;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.bilah-sisi[data-rapat="true"] .sisi-tautan {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.sisi-tautan:hover {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.sisi-tautan.active {
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.sisi-tautan.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: #2563eb;
+}
+
+.sisi-teks-tautan {
+  overflow: hidden;
+  max-width: 160px;
+  opacity: 1;
+  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s;
+}
+
+.bilah-sisi[data-rapat="true"] .sisi-teks-tautan {
+  max-width: 0;
+  opacity: 0;
+}
+
+/* ── Hiasan (Decoration) ── */
+
+.sisi-hiasan {
+  padding: 16px 14px;
+  overflow: hidden;
+  max-width: 240px;
+  opacity: 1;
+  transition: max-width 0.3s, opacity 0.2s;
+}
+
+.bilah-sisi[data-rapat="true"] .sisi-hiasan {
+  max-width: 0;
+  opacity: 0;
+}
+
+.sisi-hiasan-kartu {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-radius: 12px;
+  padding: 16px 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.sisi-hiasan-kartu::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 70px;
+  height: 70px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.sisi-hiasan-kartu::after {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  left: -10px;
+  width: 50px;
+  height: 50px;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.12) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.sisi-hiasan-ikon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+}
+
+.sisi-hiasan-judul {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e3a5f;
+  margin-bottom: 4px;
+}
+
+.sisi-hiasan-desk {
+  font-size: 10px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.sisi-hiasan-mini {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}
+
+.sisi-hiasan-mini-titik {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Catatan Kaki ── */
+
+.sisi-catatan-kaki {
+  padding: 14px 16px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 10.5px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 240px;
+  opacity: 1;
+  transition: max-width 0.3s, opacity 0.2s;
+  height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.bilah-sisi[data-rapat="true"] .sisi-catatan-kaki {
+  max-width: 0;
+  opacity: 0;
+}
+
+
+/* ══════════════════════════════════════════════
+   KARTU RINGKASAN (Summary Card)
+   ══════════════════════════════════════════════ */
+
+.kartu-ringkasan {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px 18px 14px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  opacity: 0;
+  transform: translateY(14px);
+  animation: masuk-naik 0.45s ease forwards;
+  transition: transform 0.25s, box-shadow 0.25s;
+  font-family: var(--font-utama);
+  cursor: default;
+  min-width: 0;
+}
+
+.kartu-ringkasan:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 28px rgba(37, 99, 235, 0.10);
+}
+
+.ringkasan-garis {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+}
+
+.ringkasan-bulat {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  opacity: 0.07;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.kartu-ringkasan:hover .ringkasan-bulat {
+  opacity: 0.13;
+  transform: scale(1.2);
+}
+
+.ringkasan-atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ringkasan-ikon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ringkasan-tren {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.ringkasan-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ringkasan-nilai {
+  font-family: var(--font-judul);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+
+/* ══════════════════════════════════════════════
+   KARTU GRAFIK (Chart Card)
+   ══════════════════════════════════════════════ */
+
+.kartu-grafik {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px 26px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  opacity: 0;
+  animation: masuk-grafik 0.5s ease 0.35s forwards;
+  font-family: var(--font-utama);
+}
+
+.grafik-kepala {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.grafik-judul {
+  font-family: var(--font-judul);
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.grafik-subjudul {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+.grafik-legenda {
+  display: flex;
+  gap: 14px;
+}
+
+.legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.legenda-titik {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
 }

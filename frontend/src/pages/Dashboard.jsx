@@ -40,7 +40,7 @@ function Dashboard() {
 
   // ── Loading State ──────────────────────────────────────────────────────────
   if (!data) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#f0f4ff]">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-50">
       <div className="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-blue-500 animate-spin" />
       <p className="text-sm text-slate-400">Memuat data…</p>
     </div>
@@ -49,11 +49,11 @@ function Dashboard() {
   // ── Table Card wrapper ─────────────────────────────────────────────────────
   const TableCard = ({ title, delay, children }) => (
     <div
-      className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mb-6 opacity-0 animate-[fadeIn_0.5s_ease_forwards]"
+      className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mb-6 opacity-0 animate-[masuk-pudar_0.5s_ease_forwards]"
       style={{ animationDelay: delay }}
     >
       <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-        <h2 className="font-[Sora,sans-serif] text-[14.5px] font-bold text-slate-900">{title}</h2>
+        <h2 className="font-judul text-[14.5px] font-bold text-slate-900">{title}</h2>
       </div>
       {children}
     </div>
@@ -70,7 +70,7 @@ function Dashboard() {
           <SummaryCard
             title="Total Pelanggan"
             rawValue={totalPelanggan}
-            accent="#3b6ff0" softBg="#edf1fe" icon={Users} delay={0}
+            accent="#2563eb" softBg="#eff6ff" icon={Users} delay={0}
             trend={{ label: "aktif", color: "#16a34a", bg: "#dcfce7" }}
           />
           <SummaryCard
@@ -125,7 +125,7 @@ function Dashboard() {
                     return (
                       <tr
                         key={item.id}
-                        className="border-b border-[#f0f4ff] last:border-none hover:bg-blue-50/40 transition-colors duration-150 opacity-0 animate-[rowIn_0.35s_ease_forwards]"
+                        className="border-b border-slate-100 last:border-none hover:bg-blue-50/40 transition-colors duration-150 opacity-0 animate-[masuk-baris_0.35s_ease_forwards]"
                         style={{ animationDelay: `${0.5 + index * 0.06}s` }}
                       >
                         <td className="px-5 py-3">
@@ -140,7 +140,7 @@ function Dashboard() {
                             {item.bulan} bulan
                           </span>
                         </td>
-                        <td className="px-5 py-3 font-[Sora,sans-serif] text-sm font-bold" style={{ color: getBadgeHex(item.bulan) }}>
+                        <td className="px-5 py-3 font-judul text-sm font-bold" style={{ color: getBadgeHex(item.bulan) }}>
                           Rp {item.total.toLocaleString("id-ID")}
                         </td>
                       </tr>
@@ -172,13 +172,13 @@ function Dashboard() {
                   return (
                     <tr
                       key={item.id}
-                      className="border-b border-[#f0f4ff] last:border-none hover:bg-blue-50/40 transition-colors duration-150 opacity-0 animate-[rowIn_0.35s_ease_forwards]"
+                      className="border-b border-slate-100 last:border-none hover:bg-blue-50/40 transition-colors duration-150 opacity-0 animate-[masuk-baris_0.35s_ease_forwards]"
                       style={{ animationDelay: `${0.6 + index * 0.06}s` }}
                     >
                       <td className="px-5 py-3">
                         {index < 3
-                          ? <span className="text-xl">{rankIcons[index]}</span>
-                          : <span className="font-[Sora,sans-serif] text-sm font-bold text-slate-400">#{index + 1}</span>
+                        ? <span className="text-xl">{rankIcons[index]}</span>
+                          : <span className="font-judul text-sm font-bold text-slate-400">#{index + 1}</span>
                         }
                       </td>
                       <td className="px-5 py-3 text-[13.5px] font-semibold text-slate-900">{item.nama}</td>
@@ -187,7 +187,7 @@ function Dashboard() {
                           {item.bulan} bulan
                         </span>
                       </td>
-                      <td className="px-5 py-3 font-[Sora,sans-serif] text-sm font-bold" style={{ color: getBadgeHex(item.bulan) }}>
+                      <td className="px-5 py-3 font-judul text-sm font-bold" style={{ color: getBadgeHex(item.bulan) }}>
                         Rp {item.total.toLocaleString("id-ID")}
                       </td>
                     </tr>

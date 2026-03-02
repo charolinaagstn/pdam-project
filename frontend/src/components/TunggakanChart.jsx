@@ -3,28 +3,29 @@ import {
   ResponsiveContainer, CartesianGrid, Cell,
 } from "recharts";
 
-const COLOR = {
-  1: { bar: "#6EA8FE", soft: "#fef3c7" },
-  2: { bar: "#6EA8FE", soft: "#fff0e6" },
-  3: { bar: "#dc2626", soft: "#fee2e2" },
+/* Warna batang chart sesuai jumlah bulan tunggakan */
+const WARNA = {
+  1: { batang: "#60a5fa", lembut: "#eff6ff" },  // biru  — ringan
+  2: { batang: "#f59e0b", lembut: "#fffbeb" },  // kuning — peringatan
+  3: { batang: "#ef4444", lembut: "#fef2f2" },  // merah  — bahaya
 };
 
-const CustomTooltip = ({ active, payload }) => {
+const TooltipKustom = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   const { bulan, total, nama } = payload[0].payload;
-  const c = COLOR[bulan] || COLOR[3];
+  const w = WARNA[bulan] || WARNA[3];
   return (
     <div style={{
-      background: "#fff", border: `1px solid ${c.soft}`,
+      background: "#fff", border: `1px solid ${w.lembut}`,
       borderRadius: 12, padding: "12px 16px",
       boxShadow: "0 8px 24px rgba(15,23,42,0.12)",
-      fontFamily: "'Plus Jakarta Sans', sans-serif",
+      fontFamily: "var(--font-utama)",
     }}>
-      <div style={{ fontSize: 12, color: "#8e98b5", marginBottom: 5 }}>{nama}</div>
-      <div style={{ fontSize: 18, fontWeight: 800, color: c.bar, fontFamily: "'Sora', sans-serif" }}>
+      <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 5 }}>{nama}</div>
+      <div style={{ fontSize: 18, fontWeight: 800, color: w.batang, fontFamily: "var(--font-judul)" }}>
         Rp {total.toLocaleString("id-ID")}
       </div>
-      <div style={{ marginTop: 6, display: "inline-block", padding: "2px 8px", borderRadius: 6, background: c.soft, color: c.bar, fontSize: 11, fontWeight: 600 }}>
+      <div style={{ marginTop: 6, display: "inline-block", padding: "2px 8px", borderRadius: 6, background: w.lembut, color: w.batang, fontSize: 11, fontWeight: 600 }}>
         {bulan} bulan tunggakan
       </div>
     </div>
@@ -42,55 +43,35 @@ export default function TunggakanChart({ data }) {
   }));
 
   return (
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');
-        .tc-card {
-          background: #fff; border: 1px solid #e4eaf8; border-radius: 16px;
-          padding: 24px 26px; margin-bottom: 24px;
-          box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-          opacity: 0; animation: tc-in 0.5s ease 0.35s forwards;
-          font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        @keyframes tc-in { to { opacity:1; } }
-        .tc-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; }
-        .tc-title { font-family:'Sora',sans-serif; font-size:15px; font-weight:700; color:#0f172a; }
-        .tc-sub { font-size:12px; color:#8e98b5; margin-top:3px; }
-        .tc-legend { display:flex; gap:14px; }
-        .tc-leg { display:flex; align-items:center; gap:5px; font-size:11.5px; color:#8e98b5; }
-        .tc-ldot { width:8px; height:8px; border-radius:3px; }
-      `}</style>
-
-      <div className="tc-card">
-        <div className="tc-head">
-          <div>
-            <div className="tc-title">Statistik Total Tunggakan</div>
-            <div className="tc-sub">Distribusi nominal per pelanggan</div>
-          </div>
-          <div className="tc-legend">
-            {[["#d97706","1 Bulan"],["#ea580c","2 Bulan"],["#dc2626","3+ Bulan"]].map(([c,l])=>(
-              <div key={l} className="tc-leg"><div className="tc-ldot" style={{background:c}}/>{l}</div>
-            ))}
-          </div>
+    <div className="kartu-grafik">
+      <div className="grafik-kepala">
+        <div>
+          <div className="grafik-judul">Statistik Total Tunggakan</div>
+          <div className="grafik-subjudul">Distribusi nominal per pelanggan</div>
         </div>
-
-        <div style={{ width: "100%", height: 260 }}>
-          <ResponsiveContainer>
-            <BarChart data={chartData} barCategoryGap="32%">
-              <CartesianGrid strokeDasharray="4 4" stroke="#f0f4ff" vertical={false} />
-              <XAxis dataKey="nama" tick={{ fill: "#8e98b5", fontSize: 12, fontFamily: "Plus Jakarta Sans" }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={v=>`${(v/1000).toFixed(0)}k`} tick={{ fill: "#c4ccdf", fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(59,111,240,0.04)" }} />
-              <Bar dataKey="total" radius={[8,8,3,3]} maxBarSize={52}>
-                {chartData.map((entry,i) => {
-                  const c = COLOR[entry.bulan] || COLOR[3];
-                  return <Cell key={i} fill={c.bar} />;
-                })}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="grafik-legenda">
+          {[["#60a5fa","1 Bulan"],["#f59e0b","2 Bulan"],["#ef4444","3+ Bulan"]].map(([c,l])=>(
+            <div key={l} className="legenda-item"><div className="legenda-titik" style={{background:c}}/>{l}</div>
+          ))}
         </div>
       </div>
-    </>
+
+      <div style={{ width: "100%", height: 260 }}>
+        <ResponsiveContainer>
+          <BarChart data={chartData} barCategoryGap="32%">
+            <CartesianGrid strokeDasharray="4 4" stroke="#f1f5f9" vertical={false} />
+            <XAxis dataKey="nama" tick={{ fill: "#94a3b8", fontSize: 12, fontFamily: "var(--font-utama)" }} axisLine={false} tickLine={false} />
+            <YAxis tickFormatter={v=>`${(v/1000).toFixed(0)}k`} tick={{ fill: "#cbd5e1", fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
+            <Tooltip content={<TooltipKustom />} cursor={{ fill: "rgba(37,99,235,0.04)" }} />
+            <Bar dataKey="total" radius={[8,8,3,3]} maxBarSize={52}>
+              {chartData.map((entry,i) => {
+                const w = WARNA[entry.bulan] || WARNA[3];
+                return <Cell key={i} fill={w.batang} />;
+              })}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
   );
 }

@@ -12,9 +12,9 @@ export default function Header() {
 
   return (
     <header
-      className={`flex items-center justify-between px-8 py-3 sticky top-0 z-[100] animate-[slideDown_0.5s_ease_both] font-[Plus_Jakarta_Sans,sans-serif] rounded-2xl transition-all duration-300 ${
+      className={`flex items-center justify-between px-8 py-3 sticky top-0 z-[100] animate-[geser-turun_0.5s_ease_both] font-utama rounded-2xl transition-all duration-300 ${
         scrolled
-          ? "bg-white/60 backdrop-blur-xl border border-white/40 shadow-[0_4px_24px_rgba(59,111,240,0.08)]"
+          ? "bg-white/60 backdrop-blur-xl border border-white/40 shadow-[0_4px_24px_rgba(37,99,235,0.08)]"
           : "bg-white border border-slate-200 shadow-sm"
       }`}
     >
@@ -38,7 +38,7 @@ export default function Header() {
         <div className="w-px h-7 bg-slate-200/70" />
 
         <div>
-          <div className="font-[Sora,sans-serif] text-[14.5px] font-bold text-slate-900 tracking-tight">
+        <div className="font-judul text-[14.5px] font-bold text-slate-900 tracking-tight">
             Dashboard Monitoring Penagihan
           </div>
           <div className="text-[11.5px] text-slate-400 mt-0.5">
@@ -63,7 +63,7 @@ export default function Header() {
           })}
         </div>
 
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3b6ff0] to-[#6b93f7] flex items-center justify-center text-[12px] font-bold text-white cursor-pointer select-none shadow-md hover:shadow-lg transition-shadow duration-200">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#60a5fa] flex items-center justify-center text-[12px] font-bold text-white cursor-pointer select-none shadow-md hover:shadow-lg transition-shadow duration-200">
           AD
         </div>
       </div>
