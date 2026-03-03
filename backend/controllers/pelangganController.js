@@ -36,6 +36,14 @@ exports.uploadExcel = (req, res) => {
 
             if (!hp) continue; // skip kalau tidak ada nomor
 
+            // Bersihkan total: hapus spasi, titik ribuan, koma trailing
+            let totalRaw = row[8];
+            let totalClean = 0;
+            if (totalRaw != null) {
+                const s = String(totalRaw).trim().replace(/\./g, "").replace(/,\s*$/, "");
+                totalClean = parseInt(s, 10) || 0;
+            }
+
             db.run(
                 `INSERT INTO pelanggan 
                 (no_pelanggan, id_pelanggan, nama, alamat, bulan, total, hp)
@@ -45,8 +53,8 @@ exports.uploadExcel = (req, res) => {
                     row[2],
                     row[3],
                     row[4],
-                    row[5],
-                    row[8],
+                    Number(row[5]) || 0,
+                    totalClean,
                     hp
                 ]
             );

@@ -4,9 +4,8 @@ const { MessageMedia } = require("whatsapp-web.js");
 const generateTagihanImage = require("../helpers/generateImage");
 
 exports.kirimPesan = async (req, res) => {
-  const pesan = req.body.pesan;
 
-  db.all("SELECT * FROM pelanggan", async (err, rows) => {
+  db.all("SELECT * FROM pelanggan WHERE bulan > 0", async (err, rows) => {
     if (err) return res.json({ error: err.message });
 
     for (let data of rows) {
@@ -14,35 +13,62 @@ exports.kirimPesan = async (req, res) => {
 
       const nomor = data.hp.replace(/^0/, "62") + "@c.us";
 
-      console.log("Kirim ke:", nomor);
-
       try {
         const imageBuffer = await generateTagihanImage(data);
 
         const media = new MessageMedia(
           "image/png",
           imageBuffer.toString("base64"),
-          "tagihan.png",
+          "tagihan.png"
         );
 
+        const pesanTemplate = `
+*Info pengaduan dan Keluhan PDAM*
+CALL CENTER  0711-355222
+WA CENTER      08117888282
+
+YTH Pelanggan *PERUMDA TIRTA MUSI PALEMBANG*
+
+Bapak/Ibu : *${data.nama}*
+NO ID        : *${data.id_pelanggan}*
+atau           : *${data.no_pelanggan}*
+Alamat       : *${data.alamat}*
+
+Mohon izin *MENGINGATKAN KEMBALI*, bahwa *TUNGGAKAN AIR* sudah bisa di bayar:
+TOTAL     : *${data.bulan} BLN*
+Sebesar   : *Rp ${data.total.toLocaleString("id-ID")}*
+(Blm Termasuk Biaya Admin & Sisa angsuran jika ada)
+*HINDARI DENDA & PEMUTUSAN*
+
+*Info pembayaran*
+(*Petugas Penagih*, M-Banking, ATM, Alfamart, Indomaret, POS, Shopee, Toped, LinkAja, Gojek, DANA, Loket Tirta Musi)
+*ABAIKAN BILA SDH LUNAS*
+
+*Periksa kembali sebelum membayar tagihan*
+Pesan ini bersifat *Pemberitahuan* apabila terdapat Kesalahan Data mohon konfirmasi balik kepada kami agar bisa diperbaiki.
+
+*UNIT PELAYANAN KM 4*
+TERIMA KASIH 🙏🙏🙏
+`;
+
         await client.sendMessage(nomor, media, {
-          caption: pesan,
+          caption: pesanTemplate
         });
 
         db.run(
-          "INSERT INTO pengiriman (nama, hp, pesan, status) VALUES (?, ?, ?, ?)",
-          [data.nama, data.hp, pesan, "berhasil"],
+          "INSERT INTO pengiriman (nama, hp, status) VALUES (?, ?, ?)",
+          [data.nama, data.hp, "berhasil"]
         );
+
       } catch (error) {
+
         db.run(
-          "INSERT INTO pengiriman (nama, hp, pesan, status) VALUES (?, ?, ?, ?)",
-          [data.nama, data.hp, pesan, "gagal"],
+          "INSERT INTO pengiriman (nama, hp, status) VALUES (?, ?, ?)",
+          [data.nama, data.hp, "gagal"]
         );
       }
     }
 
-    res.json({
-      message: "Pengiriman selesai",
-    });
+    res.json({ message: "Pengiriman selesai" });
   });
 };

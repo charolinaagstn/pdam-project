@@ -5,3 +5,33 @@ export async function getDashboard() {
   const data = await response.json();
   return data;
 }
+
+export async function uploadExcel(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${BASE_URL}/upload`, {
+    method: "POST",
+    body: formData,
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Gagal mengupload file");
+  }
+
+  return data;
+}
+
+export async function getPelanggan() {
+  const response = await fetch(`${BASE_URL}/dashboard`);
+  const data = await response.json();
+
+  if (data.error) {
+    throw new Error(data.error);
+  }
+
+  // Use tunggakan which contains all pelanggan data
+  return data.tunggakan || [];
+}

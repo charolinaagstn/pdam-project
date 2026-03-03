@@ -499,3 +499,258 @@
   height: 8px;
   border-radius: 3px;
 }
+
+
+/* ══════════════════════════════════════════════
+   DATA TABLE
+   ══════════════════════════════════════════════ */
+
+.dt-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  margin-bottom: 24px;
+  font-family: var(--font-utama);
+}
+
+/* ── Header ── */
+
+.dt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid #e2e8f0;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dt-title {
+  font-family: var(--font-judul);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.dt-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ── Search ── */
+
+.dt-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dt-search-icon {
+  position: absolute;
+  left: 10px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.dt-search-input {
+  padding: 7px 12px 7px 30px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  font-size: 12.5px;
+  color: #334155;
+  background: #f8fafc;
+  outline: none;
+  width: 200px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: var(--font-utama);
+}
+
+.dt-search-input::placeholder {
+  color: #cbd5e1;
+}
+
+.dt-search-input:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  background: #fff;
+}
+
+/* ── Table ── */
+
+.dt-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dt-th {
+  padding: 11px 20px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dt-th-sortable {
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.dt-th-sortable:hover {
+  color: #2563eb;
+}
+
+.dt-th-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dt-sort-icon {
+  display: inline-flex;
+  align-items: center;
+  color: #cbd5e1;
+  transition: color 0.15s;
+}
+
+.dt-th-sortable:hover .dt-sort-icon {
+  color: #2563eb;
+}
+
+/* ── Body ── */
+
+.dt-row {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background-color 0.15s;
+}
+
+.dt-row:last-child {
+  border-bottom: none;
+}
+
+.dt-row:hover {
+  background: rgba(37, 99, 235, 0.025);
+}
+
+.dt-td {
+  padding: 10px 20px;
+  font-size: 13px;
+  color: #475569;
+}
+
+/* ── Empty state ── */
+
+.dt-empty {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.dt-empty-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 13.5px;
+}
+
+/* ── Footer ── */
+
+.dt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 22px;
+  border-top: 1px solid #e2e8f0;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dt-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dt-perpage {
+  padding: 5px 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #64748b;
+  background: #f8fafc;
+  cursor: pointer;
+  outline: none;
+  font-family: var(--font-utama);
+}
+
+.dt-info-text {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ── Pagination ── */
+
+.dt-pagination {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dt-page-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font-utama);
+}
+
+.dt-page-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #2563eb;
+}
+
+.dt-page-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.dt-page-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.dt-page-active:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.dt-page-dots {
+  min-width: 28px;
+  text-align: center;
+  font-size: 13px;
+  color: #94a3b8;
+  pointer-events: none;
+}

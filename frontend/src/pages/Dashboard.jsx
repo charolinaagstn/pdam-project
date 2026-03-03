@@ -3,6 +3,7 @@ import { getDashboard } from "../services/api";
 import Header from "../components/Header";
 import SummaryCard from "../components/SummaryCard";
 import TunggakanChart from "../components/TunggakanChart";
+import DataTable from "../components/DataTable";
 import { Users, CalendarCheck, AlertCircle, TrendingUp } from "lucide-react";
 
 function getBadgeStyle(bulan) {
@@ -11,12 +12,57 @@ function getBadgeStyle(bulan) {
   return               { bg: "bg-red-50",    text: "text-red-600",    border: "border-red-300" };
 }
 
-// Untuk cell-val color (tetap inline karena dynamic value)
 function getBadgeHex(bulan) {
   if (bulan === 1) return "#d97706";
   if (bulan === 2) return "#ea580c";
   return "#dc2626";
 }
+
+// ── Render helpers untuk kolom tabel ──
+const renderNomor = (_row, idx) => (
+  <span className="inline-flex items-center justify-center w-6 h-6 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-400">
+    {idx + 1}
+  </span>
+);
+
+const renderRanking = (_row, idx) => {
+  const icons = ["\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49"];
+  return idx < 3
+    ? <span className="text-xl">{icons[idx]}</span>
+    : <span className="font-judul text-sm font-bold text-slate-400">#{idx + 1}</span>;
+};
+
+const renderBulan = (row) => {
+  const b = getBadgeStyle(row.bulan);
+  return (
+    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold border ${b.bg} ${b.text} ${b.border}`}>
+      {row.bulan} bulan
+    </span>
+  );
+};
+
+const renderTotal = (row) => (
+  <span className="font-judul text-sm font-bold" style={{ color: getBadgeHex(row.bulan) }}>
+    Rp {row.total.toLocaleString("id-ID")}
+  </span>
+);
+
+// ── Definisi kolom ──
+const kolomHariIni = [
+  { key: "_no",   label: "No",     sortable: false, width: "56px", render: renderNomor },
+  { key: "nama",  label: "Nama",   tdClass: "text-[13.5px] font-semibold text-slate-900" },
+  { key: "alamat",label: "Alamat", tdClass: "text-[12.5px] text-slate-400" },
+  { key: "bulan", label: "Bulan",  render: renderBulan },
+  { key: "total", label: "Total",  render: renderTotal },
+];
+
+const kolomRanking = [
+  { key: "_rank", label: "Ranking", sortable: false, width: "72px", render: renderRanking },
+  { key: "nama",  label: "Nama",    tdClass: "text-[13.5px] font-semibold text-slate-900" },
+  { key: "alamat",label: "Alamat",  tdClass: "text-[12.5px] text-slate-400" },
+  { key: "bulan", label: "Bulan",   render: renderBulan },
+  { key: "total", label: "Total",   render: renderTotal },
+];
 
 function Dashboard() {
   const [data, setData] = useState(null);
@@ -43,19 +89,6 @@ function Dashboard() {
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-50">
       <div className="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-blue-500 animate-spin" />
       <p className="text-sm text-slate-400">Memuat data…</p>
-    </div>
-  );
-
-  // ── Table Card wrapper ─────────────────────────────────────────────────────
-  const TableCard = ({ title, delay, children }) => (
-    <div
-      className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mb-6 opacity-0 animate-[masuk-pudar_0.5s_ease_forwards]"
-      style={{ animationDelay: delay }}
-    >
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-        <h2 className="font-judul text-[14.5px] font-bold text-slate-900">{title}</h2>
-      </div>
-      {children}
     </div>
   );
 
@@ -97,106 +130,26 @@ function Dashboard() {
         <TunggakanChart data={data.tunggakan} />
 
         {/* ── TABLE 1: Pelanggan Hari Ini ── */}
-        <TableCard title="Pelanggan Hari Ini" delay="0.45s">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-slate-50">
-                  {["No", "Nama", "Alamat", "Bulan", "Total"].map((h) => (
-                    <th key={h} className="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wide text-left border-b border-slate-200 whitespace-nowrap">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.pelangganHariIni.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="text-center py-10 px-5">
-                      <div className="flex flex-col items-center gap-2 text-slate-400 text-sm">
-                        <span className="text-3xl">📭</span>
-                        <span>Tidak ada data hari ini</span>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  data.pelangganHariIni.map((item, index) => {
-                    const b = getBadgeStyle(item.bulan);
-                    return (
-                      <tr
-                        key={item.id}
-                        className="border-b border-slate-100 last:border-none hover:bg-blue-50/40 transition-colors duration-150 opacity-0 animate-[masuk-baris_0.35s_ease_forwards]"
-                        style={{ animationDelay: `${0.5 + index * 0.06}s` }}
-                      >
-                        <td className="px-5 py-3">
-                          <span className="inline-flex items-center justify-center w-6 h-6 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-400">
-                            {index + 1}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3 text-[13.5px] font-semibold text-slate-900">{item.nama}</td>
-                        <td className="px-5 py-3 text-[12.5px] text-slate-400">{item.alamat}</td>
-                        <td className="px-5 py-3">
-                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold border ${b.bg} ${b.text} ${b.border}`}>
-                            {item.bulan} bulan
-                          </span>
-                        </td>
-                        <td className="px-5 py-3 font-judul text-sm font-bold" style={{ color: getBadgeHex(item.bulan) }}>
-                          Rp {item.total.toLocaleString("id-ID")}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </TableCard>
+        <DataTable
+          title="Pelanggan Hari Ini"
+          columns={kolomHariIni}
+          data={data.pelangganHariIni}
+          searchableKeys={["nama", "alamat"]}
+          searchPlaceholder="Cari nama atau alamat..."
+          emptyText="Tidak ada data hari ini"
+          delay="0.45s"
+        />
 
-        {/* ── TABLE 2: Ranking Tunggakan ── */}
-        <TableCard title="Ranking Tunggakan" delay="0.55s">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-slate-50">
-                  {["Ranking", "Nama", "Bulan", "Total"].map((h) => (
-                    <th key={h} className="px-5 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wide text-left border-b border-slate-200 whitespace-nowrap">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.tunggakan.map((item, index) => {
-                  const b = getBadgeStyle(item.bulan);
-                  const rankIcons = ["🥇", "🥈", "🥉"];
-                  return (
-                    <tr
-                      key={item.id}
-                      className="border-b border-slate-100 last:border-none hover:bg-blue-50/40 transition-colors duration-150 opacity-0 animate-[masuk-baris_0.35s_ease_forwards]"
-                      style={{ animationDelay: `${0.6 + index * 0.06}s` }}
-                    >
-                      <td className="px-5 py-3">
-                        {index < 3
-                        ? <span className="text-xl">{rankIcons[index]}</span>
-                          : <span className="font-judul text-sm font-bold text-slate-400">#{index + 1}</span>
-                        }
-                      </td>
-                      <td className="px-5 py-3 text-[13.5px] font-semibold text-slate-900">{item.nama}</td>
-                      <td className="px-5 py-3">
-                        <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold border ${b.bg} ${b.text} ${b.border}`}>
-                          {item.bulan} bulan
-                        </span>
-                      </td>
-                      <td className="px-5 py-3 font-judul text-sm font-bold" style={{ color: getBadgeHex(item.bulan) }}>
-                        Rp {item.total.toLocaleString("id-ID")}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </TableCard>
+        {/* ── TABLE 2: Prioritas Tunggakan ── */}
+        <DataTable
+          title="Prioritas Tunggakan"
+          columns={kolomRanking}
+          data={data.tunggakan}
+          defaultSort={{ key: "total", dir: "desc" }}
+          searchableKeys={["nama", "alamat"]}
+          searchPlaceholder="Cari nama atau alamat..."
+          delay="0.55s"
+        />
 
       </div>
     </>
