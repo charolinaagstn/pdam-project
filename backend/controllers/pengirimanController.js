@@ -2,15 +2,28 @@ const db = require("../database/db");
 const client = require("../whatsapp/client");
 const { MessageMedia } = require("whatsapp-web.js");
 const generateTagihanImage = require("../helpers/generateImage");
+const { resetState, updateState, getState } = require("../progressState");
 
-exports.kirimPesan = async (req, res) => {
+const BATCH_SIZE = 80;
+const DELAY_ANTAR_BATCH_MS = 15 * 60 * 1000; // 15 menit
 
-  db.all("SELECT * FROM pelanggan WHERE bulan > 0", async (err, rows) => {
-    if (err) return res.json({ error: err.message });
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
-    for (let data of rows) {
-      if (!data.hp) continue;
+// Fungsi async untuk proses pengiriman batch (berjalan di background)
+async function prosesPengiriman(rows) {
+  const totalBatch = Math.ceil(rows.length / BATCH_SIZE);
+  resetState(rows.length, totalBatch);
 
+  for (let batchIndex = 0; batchIndex < totalBatch; batchIndex++) {
+    const start = batchIndex * BATCH_SIZE;
+    const end = Math.min(start + BATCH_SIZE, rows.length);
+    const batch = rows.slice(start, end);
+
+    updateState({ batchSekarang: batchIndex + 1, status: "mengirim" });
+
+    for (let data of batch) {
       const nomor = data.hp.replace(/^0/, "62") + "@c.us";
 
       try {
@@ -52,15 +65,19 @@ TERIMA KASIH 🙏🙏🙏
 `;
 
         await client.sendMessage(nomor, media, {
-          caption: pesanTemplate
+          caption: pesanTemplate,
         });
+
+        const state = getState();
+        updateState({ terkirim: state.terkirim + 1 });
 
         db.run(
           "INSERT INTO pengiriman (nama, hp, status) VALUES (?, ?, ?)",
           [data.nama, data.hp, "berhasil"]
         );
-
       } catch (error) {
+        const state = getState();
+        updateState({ gagal: state.gagal + 1 });
 
         db.run(
           "INSERT INTO pengiriman (nama, hp, status) VALUES (?, ?, ?)",
@@ -69,6 +86,47 @@ TERIMA KASIH 🙏🙏🙏
       }
     }
 
-    res.json({ message: "Pengiriman selesai" });
-  });
+    // Delay 15 menit antar batch (kecuali batch terakhir)
+    if (batchIndex < totalBatch - 1) {
+      updateState({ status: "menunggu_batch" });
+      await delay(DELAY_ANTAR_BATCH_MS);
+    }
+  }
+
+  updateState({ status: "selesai" });
+}
+
+exports.kirimPesan = async (req, res) => {
+  // Cegah pengiriman ganda
+  const currentState = getState();
+  if (currentState.status === "mengirim" || currentState.status === "menunggu_batch") {
+    return res.json({
+      error: "Pengiriman sedang berlangsung. Tunggu sampai selesai.",
+    });
+  }
+
+  db.all(
+    "SELECT * FROM pelanggan WHERE bulan > 0 AND hp IS NOT NULL AND hp != ''",
+    (err, rows) => {
+      if (err) return res.json({ error: err.message });
+
+      if (!rows || rows.length === 0) {
+        return res.json({ error: "Tidak ada pelanggan untuk dikirim" });
+      }
+
+      // Jalankan pengiriman di background (non-blocking)
+      prosesPengiriman(rows).catch((err) => {
+        console.error("Error proses pengiriman:", err);
+        updateState({ status: "selesai" });
+      });
+
+      // Response langsung ke client
+      const totalBatch = Math.ceil(rows.length / BATCH_SIZE);
+      res.json({
+        message: "Pengiriman dimulai",
+        total: rows.length,
+        totalBatch,
+      });
+    }
+  );
 };

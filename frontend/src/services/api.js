@@ -35,3 +35,8 @@ export async function getPelanggan() {
   // Use tunggakan which contains all pelanggan data
   return data.tunggakan || [];
 }
+
+export async function getProgress() {
+  const res = await fetch(`${BASE_URL}/progress`);
+  return res.json();
+}
