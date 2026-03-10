@@ -3,7 +3,6 @@ import { getPelanggan } from "../services/api";
 import Header from "../components/Header";
 import UploadSection from "../components/UploadSection";
 import PelangganTable from "../components/PelangganTable";
-import ProgressPengiriman from "../components/ProgressPengiriman";
 
 function Pelanggan() {
   const [data, setData] = useState(null);
@@ -30,8 +29,6 @@ function Pelanggan() {
     <>
       <Header />
       <div className="px-8 py-7 pb-16">
-        <ProgressPengiriman />
-
         <UploadSection onUploadSuccess={fetchData} />
         <PelangganTable data={data} loading={loading} />
       </div>

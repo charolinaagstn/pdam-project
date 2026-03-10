@@ -25,18 +25,31 @@ export async function uploadExcel(file) {
 }
 
 export async function getPelanggan() {
-  const response = await fetch(`${BASE_URL}/dashboard`);
+  const response = await fetch(`${BASE_URL}/pelanggan`);
   const data = await response.json();
 
   if (data.error) {
     throw new Error(data.error);
   }
 
-  // Use tunggakan which contains all pelanggan data
-  return data.tunggakan || [];
+  return data;
 }
 
 export async function getProgress() {
   const res = await fetch(`${BASE_URL}/progress`);
   return res.json();
+}
+
+export async function kirimPesan() {
+  const response = await fetch(`${BASE_URL}/kirim`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  });
+  const data = await response.json();
+
+  if (data.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
 }

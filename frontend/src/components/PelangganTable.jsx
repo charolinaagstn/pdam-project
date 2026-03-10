@@ -73,7 +73,7 @@ export default function PelangganTable({ data, loading }) {
         <table className="w-full border-collapse" style={{ minWidth: "900px" }}>
           <thead>
             <tr className="bg-slate-50">
-              {["No","No Pelanggan","ID Pelanggan","Nama","Alamat","Bulan","Tunggakan","No HP","Himbauan","Tgl Input"].map((h) => (
+              {["No","No Pelanggan","ID Pelanggan","Nama","Alamat","Bulan","Tunggakan","No HP","Status Pengiriman","Tgl Input"].map((h) => (
                 <th key={h} className="px-3 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wide text-left border-b border-slate-200 whitespace-nowrap">
                   {h}
                 </th>
@@ -122,13 +122,17 @@ export default function PelangganTable({ data, loading }) {
                 </td>
                 <td className="px-3 py-2.5 text-[11px] text-slate-500 font-mono whitespace-nowrap">{item.hp || "-"}</td>
                 <td className="px-3 py-2.5">
-                  {item.status_himbauan ? (
+                  {item.status_pengiriman === "berhasil" ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-green-50 text-green-600 border border-green-200 whitespace-nowrap">
-                      <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" />Sudah
+                      <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" />Terkirim
+                    </span>
+                  ) : item.status_pengiriman === "gagal" ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-50 text-orange-600 border border-orange-200 whitespace-nowrap">
+                      <span className="w-1.5 h-1.5 rounded-full bg-orange-500 flex-shrink-0" />Gagal
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 text-red-500 border border-red-200 whitespace-nowrap">
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 flex-shrink-0" />Belum
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-400 border border-slate-200 whitespace-nowrap">
+                      <span className="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0" />Belum
                     </span>
                   )}
                 </td>

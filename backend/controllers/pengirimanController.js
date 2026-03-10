@@ -4,11 +4,19 @@ const { MessageMedia } = require("whatsapp-web.js");
 const generateTagihanImage = require("../helpers/generateImage");
 const { resetState, updateState, getState } = require("../progressState");
 
-const BATCH_SIZE = 80;
-const DELAY_ANTAR_BATCH_MS = 15 * 60 * 1000; // 15 menit
+const BATCH_SIZE = 50;
+const DELAY_ANTAR_BATCH_MS = 5 * 60 * 1000; // 5 menit jeda antar batch
+const DELAY_ANTAR_PESAN_MIN = 4000;  // minimal 4 detik antar pesan
+const DELAY_ANTAR_PESAN_MAX = 8000;  // maksimal 8 detik antar pesan
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Delay acak antara min dan max (agar tidak terdeteksi bot)
+function randomDelay() {
+  const ms = Math.floor(Math.random() * (DELAY_ANTAR_PESAN_MAX - DELAY_ANTAR_PESAN_MIN + 1)) + DELAY_ANTAR_PESAN_MIN;
+  return delay(ms);
 }
 
 // Fungsi async untuk proses pengiriman batch (berjalan di background)
@@ -72,17 +80,24 @@ TERIMA KASIH 🙏🙏🙏
         updateState({ terkirim: state.terkirim + 1 });
 
         db.run(
-          "INSERT INTO pengiriman (nama, hp, status) VALUES (?, ?, ?)",
-          [data.nama, data.hp, "berhasil"]
+          "INSERT INTO pengiriman (pelanggan_id, nama, hp, status) VALUES (?, ?, ?, ?)",
+          [data.id, data.nama, data.hp, "berhasil"]
         );
+        // Jeda acak antar pesan agar tidak terdeteksi spam
+        await randomDelay();
+
       } catch (error) {
+        console.error(`Gagal kirim ke ${data.nama} (${data.hp}):`, error.message);
         const state = getState();
         updateState({ gagal: state.gagal + 1 });
 
         db.run(
-          "INSERT INTO pengiriman (nama, hp, status) VALUES (?, ?, ?)",
-          [data.nama, data.hp, "gagal"]
+          "INSERT INTO pengiriman (pelanggan_id, nama, hp, status) VALUES (?, ?, ?, ?)",
+          [data.id, data.nama, data.hp, "gagal"]
         );
+
+        // Tetap jeda walaupun gagal, agar tidak spam retry
+        await randomDelay();
       }
     }
 
