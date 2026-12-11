@@ -2,10 +2,10 @@ import { NavLink } from "react-router-dom";
 import { LayoutDashboard, Users, Send, History, ChevronLeft, ChevronRight } from "lucide-react";
 
 const MENU = [
-  { to: "/",          label: "Dashboard",         icon: LayoutDashboard, end: true },
-  { to: "/pelanggan", label: "Data Pelanggan",     icon: Users },
-  { to: "/kirim",     label: "Kirim Notifikasi",   icon: Send },
-  { to: "/riwayat",   label: "Riwayat Pengiriman", icon: History },
+  { to: "/",          label: "Dashboard",          icon: LayoutDashboard, end: true },
+  { to: "/pelanggan", label: "Data Pelanggan",      icon: Users },
+  { to: "/kirim",     label: "Kirim Notifikasi",    icon: Send },
+  { to: "/riwayat",   label: "Riwayat Pengiriman",  icon: History },
 ];
 
 export default function Sidebar({ collapsed, setCollapsed }) {
@@ -31,15 +31,18 @@ export default function Sidebar({ collapsed, setCollapsed }) {
       {/* Navigasi */}
       <nav className="sisi-navigasi">
         {!collapsed && <div className="sisi-label-grup">Menu Utama</div>}
-        {MENU.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to} to={to} end={end}
-            className={({ isActive }) => `sisi-tautan${isActive ? " active" : ""}`}
-          >
-            <Icon size={16} style={{ flexShrink: 0 }} />
-            <span className="sisi-teks-tautan">{label}</span>
-          </NavLink>
-        ))}
+        {MENU.map(({ to, label, icon, end }) => {
+          const Icon = icon;
+          return (
+            <NavLink
+              key={to} to={to} end={end}
+              className={({ isActive }) => `sisi-tautan${isActive ? " active" : ""}`}
+            >
+              <Icon size={16} style={{ flexShrink: 0 }} />
+              <span className="sisi-teks-tautan">{label}</span>
+            </NavLink>
+          );
+        })}
       </nav>
 
       {/* Hiasan */}

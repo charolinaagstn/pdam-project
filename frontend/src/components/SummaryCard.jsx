@@ -21,7 +21,8 @@ function AnimatedNumber({ target, isRupiah = false, duration = 1400 }) {
     : <span>{current.toLocaleString("id-ID")}</span>;
 }
 
-export default function SummaryCard({ title, rawValue, accent, softBg, icon: Icon, isRupiah = false, trend, delay = 0 }) {
+export default function SummaryCard({ title, rawValue, accent, softBg, icon, isRupiah = false, trend, delay = 0 }) {
+  const Icon = icon;
   const [ready, setReady] = useState(false);
 
   useEffect(() => {

@@ -80,10 +80,10 @@ export default function UploadSection({ onUploadSuccess }) {
 
     try {
       const result = await uploadExcel(file);
-      setMessage({
-        type: "success",
-        text: `Data berhasil diupload dan disimpan! (${result.jumlah} data pelanggan ditambahkan)`,
-      });
+      let text = `Data berhasil diupload! (${result.jumlah} data baru ditambahkan`;
+      if (result.duplikat > 0) text += `, ${result.duplikat} data duplikat dilewati`;
+      text += ')';
+      setMessage({ type: "success", text });
       setFile(null);
       if (inputRef.current) inputRef.current.value = "";
       if (onUploadSuccess) onUploadSuccess();

@@ -1,9 +1,9 @@
 import { useState, useMemo } from "react";
-import { Search, ChevronLeft, ChevronRight, Users, Database } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, Users, Database, Trash2 } from "lucide-react";
 
 const PER_PAGE = 10;
 
-export default function PelangganTable({ data, loading }) {
+export default function PelangganTable({ data, loading, onHapus }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -56,24 +56,35 @@ export default function PelangganTable({ data, loading }) {
             )}
           </div>
         </div>
-        <div className="relative">
-          <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Cari nama atau no. pelanggan..."
-            value={search}
-            onChange={(e) => handleSearch(e.target.value)}
-            className="pl-8 pr-4 py-1.5 text-[12.5px] bg-slate-50 border border-slate-200 rounded-xl w-64 focus:outline-none focus:border-blue-300 focus:bg-white transition-all placeholder:text-slate-300"
-          />
+        <div className="flex items-center gap-2.5">
+          <div className="relative">
+            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Cari nama atau no. pelanggan..."
+              value={search}
+              onChange={(e) => handleSearch(e.target.value)}
+              className="pl-8 pr-4 py-1.5 text-[12.5px] bg-slate-50 border border-slate-200 rounded-xl w-64 focus:outline-none focus:border-blue-300 focus:bg-white transition-all placeholder:text-slate-300"
+            />
+          </div>
+          {onHapus && data && data.length > 0 && (
+            <button
+              onClick={onHapus}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold text-red-500 border border-red-200 hover:bg-red-50 hover:border-red-300 transition-all duration-200 active:scale-[0.97] whitespace-nowrap"
+            >
+              <Trash2 size={12} />
+              Hapus Semua
+            </button>
+          )}
         </div>
       </div>
 
       {/* Table */}
       <div className="overflow-x-auto w-full">
-        <table className="w-full border-collapse" style={{ minWidth: "900px" }}>
+        <table className="w-full border-collapse" style={{ minWidth: "1100px" }}>
           <thead>
             <tr className="bg-slate-50">
-              {["No","No Pelanggan","ID Pelanggan","Nama","Alamat","Bulan","Tunggakan","No HP","Status Pengiriman","Tgl Input"].map((h) => (
+              {["No","ID Pelanggan","No Pelanggan","Nama","Alamat","Bulan","Tagihan","Denda","Total","No HP","Status Pengiriman","Tgl Input"].map((h) => (
                 <th key={h} className="px-3 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wide text-left border-b border-slate-200 whitespace-nowrap">
                   {h}
                 </th>
@@ -82,14 +93,14 @@ export default function PelangganTable({ data, loading }) {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={10} className="text-center py-14">
+              <tr><td colSpan={12} className="text-center py-14">
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-8 h-8 rounded-full border-[3px] border-slate-200 border-t-blue-500 animate-spin" />
                   <span className="text-sm text-slate-400">Memuat data pelanggan...</span>
                 </div>
               </td></tr>
             ) : paged.length === 0 ? (
-              <tr><td colSpan={10} className="text-center py-14">
+              <tr><td colSpan={12} className="text-center py-14">
                 <div className="flex flex-col items-center gap-2 text-slate-400">
                   <Users size={32} className="text-slate-300" />
                   <span className="text-sm">{search ? "Tidak ditemukan pelanggan yang cocok" : "Belum ada data pelanggan"}</span>
@@ -106,8 +117,8 @@ export default function PelangganTable({ data, loading }) {
                     {(currentPage - 1) * PER_PAGE + index + 1}
                   </span>
                 </td>
-                <td className="px-3 py-2.5 text-[11px] text-slate-500 font-mono whitespace-nowrap">{item.no_pelanggan || "-"}</td>
                 <td className="px-3 py-2.5 text-[11px] text-slate-500 font-mono whitespace-nowrap">{item.id_pelanggan || "-"}</td>
+                <td className="px-3 py-2.5 text-[11px] text-slate-500 font-mono whitespace-nowrap">{item.no_pelanggan || "-"}</td>
                 <td className="px-3 py-2.5 text-[12.5px] font-semibold text-slate-900 whitespace-nowrap">{item.nama || "-"}</td>
                 <td className="px-3 py-2.5 text-[11.5px] text-slate-500">{item.alamat || "-"}</td>
                 <td className="px-3 py-2.5">
@@ -116,6 +127,12 @@ export default function PelangganTable({ data, loading }) {
                     : item.bulan === 2 ? "bg-orange-50 text-orange-600 border-orange-200"
                     : "bg-red-50 text-red-600 border-red-300"
                   }`}>{item.bulan} bln</span>
+                </td>
+                <td className="px-3 py-2.5 text-[12px] text-slate-700 font-judul whitespace-nowrap">
+                  Rp {(item.tagihan || 0).toLocaleString("id-ID")}
+                </td>
+                <td className="px-3 py-2.5 text-[12px] text-slate-700 font-judul whitespace-nowrap">
+                  Rp {(item.denda || 0).toLocaleString("id-ID")}
                 </td>
                 <td className="px-3 py-2.5 text-[12px] font-bold text-slate-800 font-judul whitespace-nowrap">
                   Rp {(item.total || 0).toLocaleString("id-ID")}
@@ -127,9 +144,16 @@ export default function PelangganTable({ data, loading }) {
                       <span className="w-1.5 h-1.5 rounded-full bg-green-500 flex-shrink-0" />Terkirim
                     </span>
                   ) : item.status_pengiriman === "gagal" ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-50 text-orange-600 border border-orange-200 whitespace-nowrap">
-                      <span className="w-1.5 h-1.5 rounded-full bg-orange-500 flex-shrink-0" />Gagal
-                    </span>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-50 text-orange-600 border border-orange-200 whitespace-nowrap w-fit">
+                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500 flex-shrink-0" />Gagal
+                      </span>
+                      {item.keterangan_gagal && (
+                        <span className="text-[9px] text-orange-400 leading-tight max-w-[180px]">
+                          {item.keterangan_gagal}
+                        </span>
+                      )}
+                    </div>
                   ) : (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-400 border border-slate-200 whitespace-nowrap">
                       <span className="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0" />Belum

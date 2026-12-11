@@ -8,5 +8,6 @@ const upload = multer({ dest: "uploads/" });
 
 router.post("/upload", upload.single("file"), controller.uploadExcel);
 router.get("/pelanggan", controller.getPelanggan);
+router.delete("/pelanggan/hapus-semua", controller.hapusSemua);
 
 module.exports = router;

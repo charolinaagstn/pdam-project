@@ -29,11 +29,6 @@ export default function Header() {
             e.currentTarget.nextSibling.style.display = "flex";
           }}
         />
-        <div
-          className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-400 rounded-xl items-center justify-center shadow-md text-lg hidden"
-        >
-          💧
-        </div>
 
         <div className="w-px h-7 bg-slate-200/70" />
 

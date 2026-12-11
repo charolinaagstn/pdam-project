@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import { getPelanggan, kirimPesan, getProgress } from "../services/api";
+import { getPelanggan, kirimPesan, getProgress, stopPengiriman } from "../services/api";
 import Header from "../components/Header";
 import {
   Send,
@@ -11,6 +11,7 @@ import {
   Loader2,
   MessageSquare,
   X,
+  StopCircle,
 } from "lucide-react";
 
 // ── Komponen Konfirmasi Modal ──
@@ -62,10 +63,12 @@ function KonfirmasiModal({ total, onConfirm, onCancel }) {
 }
 
 // ── Komponen Progress Pengiriman ──
-function ProgressPanel({ data, onSelesai }) {
+function ProgressPanel({ data, onSelesai, onStop, stopping }) {
   if (!data || data.status === "idle") return null;
 
   const { total, terkirim, gagal, progress, batchSekarang, totalBatch, status } = data;
+
+  const sedangKirim = status === "mengirim" || status === "menunggu_batch";
 
   const statusConfig = {
     mengirim: {
@@ -92,6 +95,14 @@ function ProgressPanel({ data, onSelesai }) {
       bar: "bg-gradient-to-r from-green-500 to-green-400",
       icon: <CheckCircle2 size={16} className="text-green-500" />,
     },
+    dihentikan: {
+      label: "Pengiriman dihentikan. Progress tersimpan, bisa dilanjutkan nanti.",
+      color: "text-orange-600",
+      bg: "bg-orange-50",
+      border: "border-orange-200",
+      bar: "bg-gradient-to-r from-orange-500 to-orange-400",
+      icon: <StopCircle size={16} className="text-orange-500" />,
+    },
   };
 
   const cfg = statusConfig[status] || statusConfig.mengirim;
@@ -108,14 +119,40 @@ function ProgressPanel({ data, onSelesai }) {
             Progress Pengiriman
           </h2>
         </div>
-        {status === "selesai" && (
-          <button
-            onClick={onSelesai}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
-          >
-            <X size={14} />
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {/* Tombol Stop - tampil saat sedang mengirim */}
+          {sedangKirim && (
+            <button
+              onClick={onStop}
+              disabled={stopping}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[12px] font-semibold transition-all duration-200 ${
+                stopping
+                  ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                  : "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 active:scale-[0.97]"
+              }`}
+            >
+              {stopping ? (
+                <>
+                  <Loader2 size={13} className="animate-spin" />
+                  Menghentikan...
+                </>
+              ) : (
+                <>
+                  <StopCircle size={13} />
+                  Stop Pengiriman
+                </>
+              )}
+            </button>
+          )}
+          {(status === "selesai" || status === "dihentikan") && (
+            <button
+              onClick={onSelesai}
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="p-6">
@@ -190,6 +227,7 @@ function Kirim() {
   const [pelanggan, setPelanggan] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [stopping, setStopping] = useState(false);
   const [showKonfirmasi, setShowKonfirmasi] = useState(false);
   const [progressData, setProgressData] = useState(null);
   const [error, setError] = useState(null);
@@ -218,13 +256,14 @@ function Kirim() {
         setSending(true);
       }
 
-      if (result.status === "selesai" || result.status === "idle") {
+      if (result.status === "selesai" || result.status === "idle" || result.status === "dihentikan") {
         setSending(false);
-        if (result.status === "selesai") {
+        setStopping(false);
+        if (result.status === "selesai" || result.status === "dihentikan") {
           fetchPelanggan();
         }
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
   }, [fetchPelanggan]);
@@ -290,6 +329,16 @@ function Kirim() {
     } catch (err) {
       setSending(false);
       setError(err.message);
+    }
+  };
+
+  const handleStop = async () => {
+    setStopping(true);
+    try {
+      await stopPengiriman();
+    } catch (err) {
+      console.error("Gagal menghentikan pengiriman:", err);
+      setStopping(false);
     }
   };
 
@@ -395,7 +444,7 @@ function Kirim() {
         </div>
 
         {/* ── Progress Panel ── */}
-        <ProgressPanel data={progressData} onSelesai={handleSelesai} />
+        <ProgressPanel data={progressData} onSelesai={handleSelesai} onStop={handleStop} stopping={stopping} />
 
         {/* ── Tombol Kirim ── */}
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mb-6 opacity-0 animate-[masuk-pudar_0.4s_ease_0.2s_forwards]">

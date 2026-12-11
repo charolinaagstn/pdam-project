@@ -53,3 +53,69 @@ export async function kirimPesan() {
 
   return data;
 }
+
+export async function stopPengiriman() {
+  const response = await fetch(`${BASE_URL}/stop`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  });
+  const data = await response.json();
+
+  if (data.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
+}
+
+export async function hapusSemuaData() {
+  const response = await fetch(`${BASE_URL}/pelanggan/hapus-semua`, {
+    method: "DELETE",
+  });
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Gagal menghapus data.");
+  }
+
+  return data;
+}
+
+export async function getRiwayat(params = {}) {
+  const searchParams = new URLSearchParams();
+
+  if (params.search && String(params.search).trim() !== "") {
+    searchParams.set("search", String(params.search).trim());
+  }
+  if (
+    params.status &&
+    String(params.status).trim() !== "" &&
+    params.status !== "semua"
+  ) {
+    searchParams.set("status", String(params.status).trim());
+  }
+  if (params.tanggal_mulai) {
+    searchParams.set("tanggal_mulai", params.tanggal_mulai);
+  }
+  if (params.tanggal_akhir) {
+    searchParams.set("tanggal_akhir", params.tanggal_akhir);
+  }
+  if (params.page) {
+    searchParams.set("page", String(params.page));
+  }
+  if (params.limit) {
+    searchParams.set("limit", String(params.limit));
+  }
+
+  const queryString = searchParams.toString();
+  const url = `${BASE_URL}/pengiriman${queryString ? `?${queryString}` : ""}`;
+
+  const response = await fetch(url);
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Gagal mengambil riwayat pengiriman.");
+  }
+
+  return data;
+}

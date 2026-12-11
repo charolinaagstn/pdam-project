@@ -5,12 +5,17 @@ let state = {
   gagal: 0,
   batchSekarang: 0,
   totalBatch: 0,
-  status: "idle", // idle | mengirim | menunggu_batch | selesai
+  status: "idle", // idle | mengirim | menunggu_batch | selesai | dihentikan
 };
 
+let stopRequested = false;
+
 function getState() {
+  // Progress dihitung dari total yang sudah diproses (berhasil + gagal)
   const progress =
-    state.total > 0 ? Math.round((state.terkirim / state.total) * 100) : 0;
+    state.total > 0
+      ? Math.round(((state.terkirim + state.gagal) / state.total) * 100)
+      : 0;
 
   return {
     ...state,
@@ -19,6 +24,7 @@ function getState() {
 }
 
 function resetState(total, totalBatch) {
+  stopRequested = false;
   state = {
     total,
     terkirim: 0,
@@ -33,4 +39,12 @@ function updateState(updates) {
   Object.assign(state, updates);
 }
 
-module.exports = { getState, resetState, updateState };
+function requestStop() {
+  stopRequested = true;
+}
+
+function isStopRequested() {
+  return stopRequested;
+}
+
+module.exports = { getState, resetState, updateState, requestStop, isStopRequested };
