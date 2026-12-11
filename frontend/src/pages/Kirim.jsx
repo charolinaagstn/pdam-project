@@ -1,5 +1,12 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import { getPelanggan, kirimPesan, getProgress, stopPengiriman } from "../services/api";
+import {
+  getPelanggan,
+  kirimPesan,
+  getProgress,
+  stopPengiriman,
+  getWhatsAppStatus,
+  reconnectWhatsApp,
+} from "../services/api";
 import Header from "../components/Header";
 import {
   Send,
@@ -12,6 +19,10 @@ import {
   MessageSquare,
   X,
   StopCircle,
+  QrCode,
+  RefreshCw,
+  WifiOff,
+  Smartphone,
 } from "lucide-react";
 
 // ── Komponen Konfirmasi Modal ──
@@ -222,6 +233,136 @@ function ProgressPanel({ data, onSelesai, onStop, stopping }) {
   );
 }
 
+// ── Panel Status Koneksi & QR WhatsApp ──
+function WhatsAppConnectionCard({ waStatus, waError, reconnecting, onReconnect }) {
+  const status = waStatus?.status || "initializing";
+  const message =
+    waError ||
+    waStatus?.message ||
+    "Menginisialisasi sesi WhatsApp...";
+  const showQr = status === "qr" && Boolean(waStatus?.qrSvg);
+
+  const badgeMap = {
+    initializing: {
+      label: "Inisialisasi",
+      badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
+      boxClass: "bg-slate-50 border-slate-200 text-slate-600",
+      icon: <Loader2 size={16} className="text-blue-500 animate-spin flex-shrink-0" />,
+    },
+    qr: {
+      label: "Menunggu Scan QR",
+      badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+      boxClass: "bg-amber-50/70 border-amber-200 text-amber-800",
+      icon: <QrCode size={16} className="text-amber-600 flex-shrink-0" />,
+    },
+    authenticated: {
+      label: "Menyiapkan Sesi",
+      badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
+      boxClass: "bg-blue-50 border-blue-200 text-blue-700",
+      icon: <Loader2 size={16} className="text-blue-600 animate-spin flex-shrink-0" />,
+    },
+    ready: {
+      label: "Terhubung & Siap",
+      badgeClass: "bg-green-50 text-green-700 border-green-200",
+      boxClass: "bg-green-50 border-green-200 text-green-700",
+      icon: <CheckCircle2 size={16} className="text-green-600 flex-shrink-0" />,
+    },
+    auth_failure: {
+      label: "Autentikasi Gagal",
+      badgeClass: "bg-red-50 text-red-700 border-red-200",
+      boxClass: "bg-red-50 border-red-200 text-red-700",
+      icon: <XCircle size={16} className="text-red-500 flex-shrink-0" />,
+    },
+    disconnected: {
+      label: "Terputus",
+      badgeClass: "bg-red-50 text-red-700 border-red-200",
+      boxClass: "bg-red-50 border-red-200 text-red-700",
+      icon: <WifiOff size={16} className="text-red-500 flex-shrink-0" />,
+    },
+  };
+
+  const cfg = waError
+    ? badgeMap.disconnected
+    : badgeMap[status] || badgeMap.initializing;
+
+  const canReconnect =
+    Boolean(waError) || status === "disconnected" || status === "auth_failure";
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mb-6 opacity-0 animate-[masuk-pudar_0.4s_ease_0.15s_forwards]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 flex-wrap gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center">
+            <Smartphone size={17} className="text-blue-600" />
+          </div>
+          <div>
+            <h2 className="font-judul text-[14px] font-bold text-slate-900">
+              Status Koneksi WhatsApp Gateway
+            </h2>
+            <p className="text-[11.5px] text-slate-400 mt-0.5">
+              Autentikasi perangkat WhatsApp untuk pengiriman notifikasi
+            </p>
+          </div>
+        </div>
+
+        <span
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold border ${cfg.badgeClass}`}
+        >
+          {cfg.label}
+        </span>
+      </div>
+
+      <div className="p-6">
+        <div
+          className={`flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-xl border text-[13px] font-medium ${cfg.boxClass}`}
+        >
+          <div className="flex items-center gap-2.5">
+            {cfg.icon}
+            <span>{message}</span>
+          </div>
+
+          {status === "ready" && (waStatus?.phoneNumber || waStatus?.pushname) && (
+            <span className="text-[12px] font-mono bg-white/80 px-2.5 py-1 rounded-lg border border-green-200 text-green-700">
+              {waStatus.pushname ? `${waStatus.pushname} (${waStatus.phoneNumber || "-"})` : waStatus.phoneNumber}
+            </span>
+          )}
+
+          {canReconnect && (
+            <button
+              type="button"
+              onClick={onReconnect}
+              disabled={reconnecting}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[12px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors disabled:opacity-50"
+            >
+              <RefreshCw size={13} className={reconnecting ? "animate-spin" : ""} />
+              {reconnecting ? "Menghubungkan ulang..." : "Hubungkan Ulang"}
+            </button>
+          )}
+        </div>
+
+        {showQr && (
+          <div className="mt-5 flex flex-col items-center justify-center text-center">
+            <div className="max-w-full overflow-x-auto py-1">
+              <div className="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm inline-flex items-center justify-center">
+                <img
+                  src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(waStatus.qrSvg)}`}
+                  alt="QR Code WhatsApp"
+                  className="w-[176px] min-w-[176px] h-[176px] sm:w-[190px] sm:min-w-[190px] sm:h-[190px] max-w-none block mx-auto select-none"
+                />
+              </div>
+            </div>
+            <p className="text-[12px] text-slate-500 mt-3 max-w-md">
+              Buka <span className="font-semibold text-slate-700">WhatsApp</span> di HP Anda →{" "}
+              <span className="font-semibold text-slate-700">Perangkat Tertaut</span> →{" "}
+              <span className="font-semibold text-slate-700">Tautkan Perangkat</span>, lalu pindai QR di atas.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Halaman Utama Kirim ──
 function Kirim() {
   const [pelanggan, setPelanggan] = useState(null);
@@ -231,6 +372,9 @@ function Kirim() {
   const [showKonfirmasi, setShowKonfirmasi] = useState(false);
   const [progressData, setProgressData] = useState(null);
   const [error, setError] = useState(null);
+  const [waStatus, setWaStatus] = useState(null);
+  const [waError, setWaError] = useState(null);
+  const [reconnecting, setReconnecting] = useState(false);
   const intervalRef = useRef(null);
 
   // Fetch data pelanggan
@@ -283,10 +427,27 @@ function Kirim() {
     }
   }, []);
 
+  const fetchWhatsAppStatus = useCallback(async () => {
+    try {
+      const result = await getWhatsAppStatus();
+      setWaStatus(result);
+      setWaError(null);
+    } catch (err) {
+      setWaError(err.message || "Gagal mengambil status koneksi WhatsApp.");
+    }
+  }, []);
+
   useEffect(() => {
     fetchPelanggan();
     fetchProgress();
-  }, [fetchPelanggan, fetchProgress]);
+    fetchWhatsAppStatus();
+  }, [fetchPelanggan, fetchProgress, fetchWhatsAppStatus]);
+
+  useEffect(() => {
+    const pollMs = waStatus?.status === "ready" ? 5000 : 2500;
+    const waTimer = setInterval(fetchWhatsAppStatus, pollMs);
+    return () => clearInterval(waTimer);
+  }, [waStatus?.status, fetchWhatsAppStatus]);
 
   useEffect(() => {
     if (sending) {
@@ -296,6 +457,19 @@ function Kirim() {
     }
     return () => stopPolling();
   }, [sending, startPolling, stopPolling]);
+
+  const handleReconnectWhatsApp = async () => {
+    setReconnecting(true);
+    setWaError(null);
+    try {
+      const result = await reconnectWhatsApp();
+      setWaStatus(result);
+    } catch (err) {
+      setWaError(err.message || "Gagal menghubungkan ulang WhatsApp.");
+    } finally {
+      setReconnecting(false);
+    }
+  };
 
   // Hitung statistik
   const totalPelanggan = pelanggan?.length || 0;
@@ -350,6 +524,7 @@ function Kirim() {
   const isSedangKirim =
     progressData?.status === "mengirim" ||
     progressData?.status === "menunggu_batch";
+  const isWaReady = waStatus?.status === "ready" && !waError;
 
   // ── Loading ──
   if (loading) {
@@ -368,7 +543,7 @@ function Kirim() {
     <>
       <Header />
 
-      <div className="px-8 py-7 pb-16 min-h-[calc(100vh-65px)]">
+      <div className="px-4 sm:px-8 py-5 sm:py-7 pb-16 min-h-[calc(100vh-65px)]">
         {/* ── Judul Halaman ── */}
         <div className="mb-6 opacity-0 animate-[masuk-pudar_0.4s_ease_forwards]">
           <h1 className="font-judul text-[20px] font-bold text-slate-900">
@@ -443,6 +618,14 @@ function Kirim() {
           </div>
         </div>
 
+        {/* ── Status Koneksi & QR WhatsApp ── */}
+        <WhatsAppConnectionCard
+          waStatus={waStatus}
+          waError={waError}
+          reconnecting={reconnecting}
+          onReconnect={handleReconnectWhatsApp}
+        />
+
         {/* ── Progress Panel ── */}
         <ProgressPanel data={progressData} onSelesai={handleSelesai} onStop={handleStop} stopping={stopping} />
 
@@ -510,10 +693,12 @@ function Kirim() {
             {/* Tombol Kirim */}
             <button
               onClick={handleKirim}
-              disabled={isSedangKirim || sending || belumDikirim === 0}
+              disabled={isSedangKirim || sending || belumDikirim === 0 || !isWaReady}
               className={`w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-[14px] font-bold transition-all duration-200 ${
                 isSedangKirim || sending
                   ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                  : !isWaReady
+                  ? "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
                   : belumDikirim === 0
                   ? "bg-green-50 text-green-600 cursor-default border border-green-200"
                   : "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-blue-600 active:scale-[0.99]"
@@ -523,6 +708,11 @@ function Kirim() {
                 <>
                   <Loader2 size={18} className="animate-spin" />
                   Pengiriman Sedang Berlangsung...
+                </>
+              ) : !isWaReady ? (
+                <>
+                  <QrCode size={18} />
+                  Hubungkan WhatsApp Terlebih Dahulu
                 </>
               ) : belumDikirim === 0 ? (
                 <>

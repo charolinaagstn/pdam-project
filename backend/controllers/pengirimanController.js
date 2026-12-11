@@ -598,4 +598,48 @@ exports.getRiwayatPengiriman = async (req, res) => {
   }
 };
 
+exports.getWhatsAppStatus = (req, res) => {
+  try {
+    const status = client.getStatus();
+    res.json({
+      success: true,
+      ...status,
+    });
+  } catch (error) {
+    console.error("Error mengambil status WhatsApp:", error.message);
+    res.status(500).json({
+      success: false,
+      error: "Gagal mengambil status koneksi WhatsApp.",
+    });
+  }
+};
+
+exports.reconnectWhatsApp = async (req, res) => {
+  try {
+    const current = client.getStatus();
+    if (current.status === "ready" || current.status === "authenticated") {
+      return res.json({
+        success: true,
+        ...current,
+      });
+    }
+
+    // Jalankan reconnect di background agar HTTP request langsung merespons dengan status terbaru
+    client.reconnectWhatsApp({ manual: true }).catch((err) => {
+      console.error("Error saat reconnect WhatsApp:", err.message);
+    });
+
+    res.json({
+      success: true,
+      ...client.getStatus(),
+    });
+  } catch (error) {
+    console.error("Error memicu reconnect WhatsApp:", error.message);
+    res.status(500).json({
+      success: false,
+      error: "Gagal menghubungkan ulang WhatsApp.",
+    });
+  }
+};
+
 exports.insertPengiriman = insertPengiriman;

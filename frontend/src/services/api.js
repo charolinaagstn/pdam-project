@@ -119,3 +119,28 @@ export async function getRiwayat(params = {}) {
 
   return data;
 }
+
+export async function getWhatsAppStatus() {
+  const response = await fetch(`${BASE_URL}/whatsapp/status`);
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Gagal mengambil status koneksi WhatsApp.");
+  }
+
+  return data;
+}
+
+export async function reconnectWhatsApp() {
+  const response = await fetch(`${BASE_URL}/whatsapp/reconnect`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+  });
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Gagal menghubungkan ulang WhatsApp.");
+  }
+
+  return data;
+}
