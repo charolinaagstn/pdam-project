@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+import { Show, SignInButton, SignUpButton, UserButton, useUser } from "@clerk/react";
 import logo from "../assets/logo.png";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const { user } = useUser();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
@@ -58,9 +60,46 @@ export default function Header() {
           })}
         </div>
 
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#60a5fa] flex items-center justify-center text-[12px] font-bold text-white cursor-pointer select-none shadow-md hover:shadow-lg transition-shadow duration-200">
-          AD
-        </div>
+        <Show when="signed-out">
+          <div className="flex items-center gap-2">
+            <SignInButton mode="redirect">
+              <button
+                type="button"
+                className="px-3 py-1.5 rounded-xl text-[12px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors"
+              >
+                Masuk
+              </button>
+            </SignInButton>
+            <SignUpButton mode="redirect">
+              <button
+                type="button"
+                className="px-3 py-1.5 rounded-xl text-[12px] font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+              >
+                Daftar
+              </button>
+            </SignUpButton>
+          </div>
+        </Show>
+
+        <Show when="signed-in">
+          <div className="flex items-center gap-2.5 pl-1">
+            <div className="hidden sm:block text-right leading-tight">
+              <div className="text-[12px] font-semibold text-slate-800 max-w-[140px] truncate">
+                {user?.fullName || user?.firstName || user?.username || user?.primaryEmailAddress?.emailAddress || "Admin"}
+              </div>
+              <div className="text-[10.5px] font-semibold text-blue-600">
+                Admin
+              </div>
+            </div>
+            <UserButton
+              appearance={{
+                elements: {
+                  avatarBox: "w-9 h-9 rounded-xl shadow-sm ring-2 ring-blue-100",
+                },
+              }}
+            />
+          </div>
+        </Show>
       </div>
     </header>
   );

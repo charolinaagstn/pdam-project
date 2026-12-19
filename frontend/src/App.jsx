@@ -1,13 +1,16 @@
-import { Routes, Route } from "react-router-dom";
+import { useState } from "react";
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
+import AdminMiddleware from "./components/AdminMiddleware";
 
 import Dashboard from "./pages/Dashboard";
 import Pelanggan from "./pages/Pelanggan";
 import Kirim from "./pages/Kirim";
 import Riwayat from "./pages/Riwayat";
-import { useState } from "react";
+import SignInPage from "./pages/SignInPage";
+import SignUpPage from "./pages/SignUpPage";
 
-function App() {
+function ProtectedLayout() {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
@@ -15,18 +18,35 @@ function App() {
       <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
 
       <div
-        className={`flex-1 transition-all duration-300  min-w-0`}
+        className="flex-1 transition-all duration-300 min-w-0"
         style={{ marginLeft: collapsed ? "64px" : "240px" }}
       >
-       
-        <Routes>
+        <Outlet />
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      {/* Halaman publik autentikasi */}
+      <Route path="/sign-in/*" element={<SignInPage />} />
+      <Route path="/sign-up/*" element={<SignUpPage />} />
+
+      {/* Middleware proteksi seluruh route aplikasi (wajib login & role admin) */}
+      <Route element={<AdminMiddleware />}>
+        <Route element={<ProtectedLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/pelanggan" element={<Pelanggan />} />
           <Route path="/kirim" element={<Kirim />} />
           <Route path="/riwayat" element={<Riwayat />} />
-        </Routes>
-      </div>
-    </div>
+        </Route>
+      </Route>
+
+      {/* Fallback route tetap melewati proteksi AdminMiddleware */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 
