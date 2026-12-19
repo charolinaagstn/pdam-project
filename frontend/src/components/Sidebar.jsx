@@ -1,11 +1,12 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Users, Send, History, ChevronLeft, ChevronRight } from "lucide-react";
+import { LayoutDashboard, Users, Send, History, ClipboardCheck, ChevronLeft, ChevronRight } from "lucide-react";
 
 const MENU = [
-  { to: "/",          label: "Dashboard",          icon: LayoutDashboard, end: true },
-  { to: "/pelanggan", label: "Data Pelanggan",      icon: Users },
-  { to: "/kirim",     label: "Kirim Notifikasi",    icon: Send },
-  { to: "/riwayat",   label: "Riwayat Pengiriman",  icon: History },
+  { to: "/",              label: "Dashboard",            icon: LayoutDashboard, end: true },
+  { to: "/pelanggan",     label: "Data Pelanggan",       icon: Users },
+  { to: "/kirim",         label: "Kirim Notifikasi",     icon: Send },
+  { to: "/riwayat",       label: "Riwayat Pengiriman",   icon: History },
+  { to: "/tindak-lanjut", label: "Status Tindak Lanjut", icon: ClipboardCheck },
 ];
 
 export default function Sidebar({ collapsed, setCollapsed }) {

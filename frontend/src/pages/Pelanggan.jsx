@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import { getPelanggan, hapusSemuaData } from "../services/api";
+import { useNavigate } from "react-router-dom";
+import { getPelanggan, hapusSemuaData, tambahKeTindakLanjut } from "../services/api";
 import Header from "../components/Header";
 import UploadSection from "../components/UploadSection";
 import PelangganTable from "../components/PelangganTable";
@@ -83,6 +84,7 @@ function HapusModal({ totalData, onConfirm, onCancel, deleting }) {
 
 // halaman pelanggan
 function Pelanggan() {
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showHapus, setShowHapus] = useState(false);
@@ -119,13 +121,29 @@ function Pelanggan() {
     }
   };
 
+  const handlePantauTindakLanjut = async (item) => {
+    try {
+      const res = await tambahKeTindakLanjut(item.id);
+      if (res?.data?.id) {
+        navigate(`/tindak-lanjut/${res.data.id}`);
+      }
+    } catch (err) {
+      console.error("Gagal memasukkan ke tindak lanjut:", err);
+    }
+  };
+
   // tempat mengedit ui pelanggan
   return (
     <>
       <Header />
       <div className="px-8 py-7 pb-16">
         <UploadSection onUploadSuccess={fetchData} />
-        <PelangganTable data={data} loading={loading} onHapus={data && data.length > 0 ? () => setShowHapus(true) : null} />
+        <PelangganTable
+          data={data}
+          loading={loading}
+          onHapus={data && data.length > 0 ? () => setShowHapus(true) : null}
+          onPantau={handlePantauTindakLanjut}
+        />
       </div>
 
       {/* Modal Konfirmasi Hapus */}

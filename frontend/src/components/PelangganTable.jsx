@@ -1,9 +1,9 @@
 import { useState, useMemo } from "react";
-import { Search, ChevronLeft, ChevronRight, Users, Database, Trash2 } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, Users, Database, Trash2, ClipboardCheck } from "lucide-react";
 
 const PER_PAGE = 10;
 
-export default function PelangganTable({ data, loading, onHapus }) {
+export default function PelangganTable({ data, loading, onHapus, onPantau }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -84,7 +84,7 @@ export default function PelangganTable({ data, loading, onHapus }) {
         <table className="w-full border-collapse" style={{ minWidth: "1100px" }}>
           <thead>
             <tr className="bg-slate-50">
-              {["No","ID Pelanggan","No Pelanggan","Nama","Alamat","Bulan","Tagihan","Denda","Total","No HP","Status Pengiriman","Tgl Input"].map((h) => (
+              {["No","ID Pelanggan","No Pelanggan","Nama","Alamat","Bulan","Tagihan","Denda","Total","No HP","Status Pengiriman","Tgl Input", ...(onPantau ? ["Tindak Lanjut"] : [])].map((h) => (
                 <th key={h} className="px-3 py-2.5 text-[10px] font-bold text-slate-400 uppercase tracking-wide text-left border-b border-slate-200 whitespace-nowrap">
                   {h}
                 </th>
@@ -93,14 +93,14 @@ export default function PelangganTable({ data, loading, onHapus }) {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={12} className="text-center py-14">
+              <tr><td colSpan={onPantau ? 13 : 12} className="text-center py-14">
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-8 h-8 rounded-full border-[3px] border-slate-200 border-t-blue-500 animate-spin" />
                   <span className="text-sm text-slate-400">Memuat data pelanggan...</span>
                 </div>
               </td></tr>
             ) : paged.length === 0 ? (
-              <tr><td colSpan={12} className="text-center py-14">
+              <tr><td colSpan={onPantau ? 13 : 12} className="text-center py-14">
                 <div className="flex flex-col items-center gap-2 text-slate-400">
                   <Users size={32} className="text-slate-300" />
                   <span className="text-sm">{search ? "Tidak ditemukan pelanggan yang cocok" : "Belum ada data pelanggan"}</span>
@@ -163,6 +163,18 @@ export default function PelangganTable({ data, loading, onHapus }) {
                 <td className="px-3 py-2.5 text-[11px] text-slate-400 whitespace-nowrap">
                   {item.created_at ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "2-digit" }) : "-"}
                 </td>
+                {onPantau && (
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => onPantau(item)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors"
+                    >
+                      <ClipboardCheck size={12} />
+                      Pantau
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

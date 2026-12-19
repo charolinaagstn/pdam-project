@@ -2,6 +2,7 @@ const db = require("../database/db");
 const client = require("../whatsapp/client");
 const { MessageMedia } = require("whatsapp-web.js");
 const generateTagihanImage = require("../helpers/generateImage");
+const { sinkronkanTindakLanjutSetelahKirim } = require("../helpers/tindakLanjutSync");
 const {
   resetState,
   updateState,
@@ -107,6 +108,22 @@ async function simpanRiwayatPengiriman(data, status, keterangan = null) {
       status,
       keterangan,
     });
+
+    // Sinkronkan ke modul Status Tindak Lanjut tanpa memblokir atau memicu retry pengiriman WA bila gagal
+    try {
+      await sinkronkanTindakLanjutSetelahKirim({
+        pengirimanId: result.id,
+        pelangganData: data,
+        status,
+        keteranganGagal: keterangan,
+      });
+    } catch (syncErr) {
+      console.error(
+        `Gagal sinkronkan tindak lanjut (${data?.no_pelanggan || data?.nama || "-"}):`,
+        syncErr.message,
+      );
+    }
+
     return { saved: true, id: result.id };
   } catch (err) {
     console.error(

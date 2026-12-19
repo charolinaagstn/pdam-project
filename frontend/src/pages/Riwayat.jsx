@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { getRiwayat } from "../services/api";
+import { getRiwayat, eksporLaporanExcel } from "../services/api";
 import Header from "../components/Header";
 import {
   History,
@@ -11,6 +11,7 @@ import {
   RefreshCw,
   CheckCircle2,
   XCircle,
+  Download,
 } from "lucide-react";
 
 const LIMIT_OPTIONS = [20, 50, 100];
@@ -80,6 +81,7 @@ function Riwayat() {
   const [limit, setLimit] = useState(20);
 
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
   // Debounce input pencarian agar tidak memanggil API pada setiap ketikan
@@ -155,6 +157,27 @@ function Riwayat() {
     setPage(1);
   };
 
+  const handleEksporExcel = async () => {
+    if (tanggalMulai && tanggalAkhir && tanggalMulai > tanggalAkhir) {
+      setError("Tanggal mulai tidak boleh lebih besar dari tanggal akhir.");
+      return;
+    }
+    setExporting(true);
+    setError("");
+    try {
+      await eksporLaporanExcel({
+        jenis: "riwayat_pengiriman",
+        tanggal_mulai: tanggalMulai,
+        tanggal_akhir: tanggalAkhir,
+        status,
+      });
+    } catch (err) {
+      setError(err.message || "Gagal mengekspor laporan riwayat pengiriman.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const hasActiveFilter =
     searchInput.trim() !== "" ||
     status !== "semua" ||
@@ -198,6 +221,15 @@ function Riwayat() {
                   {loading ? "..." : totalData.toLocaleString("id-ID")}
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={handleEksporExcel}
+                disabled={exporting || loading}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors disabled:opacity-50"
+              >
+                <Download size={13} />
+                {exporting ? "Mengekspor..." : "Ekspor Excel"}
+              </button>
               <button
                 type="button"
                 onClick={fetchRiwayat}

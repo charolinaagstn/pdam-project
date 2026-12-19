@@ -7,6 +7,8 @@ import Dashboard from "./pages/Dashboard";
 import Pelanggan from "./pages/Pelanggan";
 import Kirim from "./pages/Kirim";
 import Riwayat from "./pages/Riwayat";
+import TindakLanjut from "./pages/TindakLanjut";
+import DetailTindakLanjut from "./pages/DetailTindakLanjut";
 import SignInPage from "./pages/SignInPage";
 import SignUpPage from "./pages/SignUpPage";
 
@@ -41,6 +43,8 @@ function App() {
           <Route path="/pelanggan" element={<Pelanggan />} />
           <Route path="/kirim" element={<Kirim />} />
           <Route path="/riwayat" element={<Riwayat />} />
+          <Route path="/tindak-lanjut" element={<TindakLanjut />} />
+          <Route path="/tindak-lanjut/:id" element={<DetailTindakLanjut />} />
         </Route>
       </Route>
 

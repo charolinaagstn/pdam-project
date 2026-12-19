@@ -9,11 +9,15 @@ app.use(express.json());
 const pelangganRoutes = require("./routes/pelangganRoutes");
 const pengirimanRoutes = require("./routes/pengirimanRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const tindakLanjutRoutes = require("./routes/tindakLanjutRoutes");
+const adminAuth = require("./middleware/adminAuth");
 const whatsappClient = require("./whatsapp/client");
 
+app.use("/api", adminAuth);
 app.use("/api", pelangganRoutes);
 app.use("/api", pengirimanRoutes);
 app.use("/api", dashboardRoutes);
+app.use("/api", tindakLanjutRoutes);
 
 process.on("unhandledRejection", (reason) => {
   const msg = reason && reason.message ? reason.message : String(reason);

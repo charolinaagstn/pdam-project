@@ -1,11 +1,34 @@
+import { useEffect } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth, useUser } from "@clerk/react";
 import { Loader2, ShieldCheck } from "lucide-react";
+import { setAuthContextProvider } from "../services/api";
 
 export default function AdminMiddleware() {
-  const { isLoaded: isAuthLoaded, isSignedIn } = useAuth();
+  const { isLoaded: isAuthLoaded, isSignedIn, getToken } = useAuth();
   const { isLoaded: isUserLoaded, user } = useUser();
   const location = useLocation();
+
+  const role = user?.publicMetadata?.role;
+  const isAdminAuthorized = Boolean(isAuthLoaded && isSignedIn && isUserLoaded && role === "admin");
+
+  useEffect(() => {
+    if (isAdminAuthorized) {
+      const identity =
+        user?.primaryEmailAddress?.emailAddress ||
+        user?.fullName ||
+        user?.username ||
+        user?.id ||
+        "Admin";
+      setAuthContextProvider({
+        getToken,
+        adminIdentity: identity,
+      });
+    } else {
+      setAuthContextProvider(null);
+    }
+    return () => setAuthContextProvider(null);
+  }, [isAdminAuthorized, getToken, user]);
 
   // Tunggu Clerk selesai memuat sesi dan data user sebelum menentukan akses
   if (!isAuthLoaded || (isSignedIn && !isUserLoaded)) {
@@ -37,7 +60,6 @@ export default function AdminMiddleware() {
   }
 
   // Sudah login tetapi role di publicMetadata bukan "admin" -> arahkan ke halaman login
-  const role = user?.publicMetadata?.role;
   if (role !== "admin") {
     return (
       <Navigate
@@ -50,6 +72,18 @@ export default function AdminMiddleware() {
       />
     );
   }
+
+  // Pastikan provider terdaftar langsung sebelum child merender fetch awal
+  const identity =
+    user?.primaryEmailAddress?.emailAddress ||
+    user?.fullName ||
+    user?.username ||
+    user?.id ||
+    "Admin";
+  setAuthContextProvider({
+    getToken,
+    adminIdentity: identity,
+  });
 
   return <Outlet />;
 }
