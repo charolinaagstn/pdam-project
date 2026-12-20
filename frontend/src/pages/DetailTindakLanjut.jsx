@@ -353,8 +353,10 @@ export default function DetailTindakLanjut() {
         setSpForm((prev) => ({
           ...prev,
           nominal_tunggakan:
-            prev.nominal_tunggakan === ""
-              ? String(res.data.item.total_tunggakan || 0)
+            prev.nominal_tunggakan === "" &&
+            res.data.item.total_tunggakan !== null &&
+            res.data.item.total_tunggakan !== undefined
+              ? String(res.data.item.total_tunggakan)
               : prev.nominal_tunggakan,
         }));
       }
@@ -579,8 +581,15 @@ export default function DetailTindakLanjut() {
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
           <div className="flex items-start justify-between flex-wrap gap-4 pb-5 border-b border-slate-100">
             <div>
-              <div className="text-[11.5px] font-mono text-slate-400">
-                No. Pelanggan: {item.no_pelanggan} • ID: {item.id_pelanggan || "-"}
+              <div className="text-[11.5px] font-mono text-slate-400 flex items-center gap-2 flex-wrap">
+                <span>
+                  No. Pelanggan: {item.no_pelanggan} • ID: {item.id_pelanggan || "-"}
+                </span>
+                {Number(item.episode_ke || 1) > 1 && (
+                  <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10.5px] font-semibold">
+                    Episode {item.episode_ke}
+                  </span>
+                )}
               </div>
               <h1 className="font-judul text-[20px] font-bold text-slate-900 mt-0.5">
                 {item.nama}
@@ -607,10 +616,21 @@ export default function DetailTindakLanjut() {
             </div>
             <div>
               <div className="text-[11px] font-semibold text-slate-400 uppercase">Tunggakan</div>
-              <div className="text-[13.5px] font-bold text-red-600 mt-0.5">
-                {item.bulan_tunggakan || 0} Bulan • Rp{" "}
-                {Number(item.total_tunggakan || 0).toLocaleString("id-ID")}
-              </div>
+              {item.bulan_tunggakan === null && item.total_tunggakan === null ? (
+                <div className="text-[13px] italic text-slate-400 mt-0.5">
+                  Data belum tersedia
+                </div>
+              ) : (
+                <div className="text-[13.5px] font-bold text-red-600 mt-0.5">
+                  {item.bulan_tunggakan !== null && item.bulan_tunggakan !== undefined
+                    ? `${item.bulan_tunggakan} Bulan`
+                    : "Bulan belum tersedia"}{" "}
+                  •{" "}
+                  {item.total_tunggakan !== null && item.total_tunggakan !== undefined
+                    ? `Rp ${Number(item.total_tunggakan).toLocaleString("id-ID")}`
+                    : "Nominal belum tersedia"}
+                </div>
+              )}
             </div>
             <div>
               <div className="text-[11px] font-semibold text-slate-400 uppercase">
@@ -627,9 +647,9 @@ export default function DetailTindakLanjut() {
               <div className="text-[11px] font-semibold text-slate-400 uppercase">Hasil WA</div>
               <div className="text-[13px] font-semibold text-slate-800 mt-0.5">
                 {item.hasil_pengiriman === "berhasil"
-                  ? "Berhasil (Server WA)"
+                  ? "Berhasil (Diproses Server WA)"
                   : item.hasil_pengiriman === "gagal"
-                  ? `Gagal (${item.keterangan_pengiriman || "-"})`
+                  ? `Gagal — Belum Tersampaikan (${item.keterangan_pengiriman || "-"})`
                   : "Belum Dikirim"}
               </div>
             </div>
@@ -834,7 +854,10 @@ export default function DetailTindakLanjut() {
                           <div className="text-[12px] text-slate-500">
                             Terbit: {doc.tanggal_penerbitan}
                             {doc.tanggal_penyampaian ? ` • Disampaikan: ${doc.tanggal_penyampaian}` : ""}
-                            {" • "}Tunggakan: Rp {Number(doc.nominal_tunggakan || 0).toLocaleString("id-ID")}
+                            {" • "}Tunggakan:{" "}
+                            {doc.nominal_tunggakan !== null && doc.nominal_tunggakan !== undefined
+                              ? `Rp ${Number(doc.nominal_tunggakan).toLocaleString("id-ID")}`
+                              : "Data belum tersedia"}
                           </div>
                           {doc.keterangan && (
                             <p className="text-[12.5px] text-slate-600">{doc.keterangan}</p>

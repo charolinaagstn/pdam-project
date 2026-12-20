@@ -711,7 +711,9 @@ export default function TindakLanjut() {
             <div className="font-judul text-[22px] font-bold text-slate-900 mt-1">
               {loading ? "..." : (summary.total || 0).toLocaleString("id-ID")}
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Sesuai filter aktif</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">
+              Himbauan WA: {summary.berhasilDihimbau || 0} berhasil • {summary.gagalKirim || 0} gagal
+            </div>
           </div>
 
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
@@ -830,6 +832,8 @@ export default function TindakLanjut() {
                   <option value="3">3 Bulan</option>
                   <option value="4">4 Bulan</option>
                   <option value="5">5 Bulan</option>
+                  <option value="0">0 Bulan (Tanpa Tunggakan)</option>
+                  <option value="data_belum_tersedia">Data Belum Tersedia</option>
                 </select>
               </div>
 
@@ -1001,7 +1005,12 @@ export default function TindakLanjut() {
                         </span>
                       </td>
                       <td className="px-3.5 py-3 font-mono text-[12px] text-slate-700 whitespace-nowrap">
-                        {item.no_pelanggan || "-"}
+                        <div>{item.no_pelanggan || "-"}</div>
+                        {Number(item.episode_ke || 1) > 1 && (
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-semibold">
+                            Episode {item.episode_ke}
+                          </span>
+                        )}
                       </td>
                       <td className="px-3.5 py-3 min-w-[200px]">
                         <div className="text-[13px] font-semibold text-slate-900">
@@ -1015,12 +1024,24 @@ export default function TindakLanjut() {
                         {item.hp || "-"}
                       </td>
                       <td className="px-3.5 py-3 whitespace-nowrap">
-                        <div className="text-[12px] font-semibold text-slate-800">
-                          {item.bulan_tunggakan || 0} bulan
-                        </div>
-                        <div className="text-[11.5px] text-slate-500 font-judul">
-                          Rp {Number(item.total_tunggakan || 0).toLocaleString("id-ID")}
-                        </div>
+                        {item.bulan_tunggakan === null && item.total_tunggakan === null ? (
+                          <span className="text-[11.5px] italic text-slate-400">
+                            Data belum tersedia
+                          </span>
+                        ) : (
+                          <>
+                            <div className="text-[12px] font-semibold text-slate-800">
+                              {item.bulan_tunggakan !== null && item.bulan_tunggakan !== undefined
+                                ? `${item.bulan_tunggakan} bulan`
+                                : "Bulan belum tersedia"}
+                            </div>
+                            <div className="text-[11.5px] text-slate-500 font-judul">
+                              {item.total_tunggakan !== null && item.total_tunggakan !== undefined
+                                ? `Rp ${Number(item.total_tunggakan).toLocaleString("id-ID")}`
+                                : "Nominal belum tersedia"}
+                            </div>
+                          </>
+                        )}
                       </td>
                       <td className="px-3.5 py-3 whitespace-nowrap">
                         <div className="text-[12px] text-slate-600">
@@ -1043,9 +1064,9 @@ export default function TindakLanjut() {
                           }`}
                         >
                           {item.hasil_pengiriman === "berhasil"
-                            ? "Berhasil"
+                            ? "Berhasil (Server WA)"
                             : item.hasil_pengiriman === "gagal"
-                            ? "Gagal"
+                            ? "Gagal — Belum Tersampaikan"
                             : "Belum Dikirim"}
                         </span>
                       </td>

@@ -2,7 +2,7 @@ const db = require("../database/db");
 const client = require("../whatsapp/client");
 const { MessageMedia } = require("whatsapp-web.js");
 const generateTagihanImage = require("../helpers/generateImage");
-const { sinkronkanTindakLanjutSetelahKirim } = require("../helpers/tindakLanjutSync");
+const { sinkronkanTindakLanjutSetelahKirim, toNullableInt } = require("../helpers/tindakLanjutSync");
 const {
   resetState,
   updateState,
@@ -60,7 +60,12 @@ async function insertPengiriman({
   noPelanggan = null,
   idPelanggan = null,
   nama = null,
+  alamat = null,
   hp = null,
+  bulan = null,
+  tagihan = null,
+  denda = null,
+  total = null,
   status,
   keterangan = null,
 }) {
@@ -68,16 +73,21 @@ async function insertPengiriman({
 
   const sql = `
     INSERT INTO pengiriman
-      (pelanggan_id, no_pelanggan, id_pelanggan, nama, hp, status, tanggal, keterangan_gagal)
+      (pelanggan_id, no_pelanggan, id_pelanggan, nama, alamat, hp, bulan, tagihan, denda, total, status, tanggal, keterangan_gagal)
     VALUES
-      (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)
+      (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)
   `;
   const params = [
     pelangganId ?? null,
     normalizeSnapshotValue(noPelanggan),
     normalizeSnapshotValue(idPelanggan),
     normalizeSnapshotValue(nama),
+    normalizeSnapshotValue(alamat),
     normalizeSnapshotValue(hp),
+    toNullableInt(bulan),
+    toNullableInt(tagihan),
+    toNullableInt(denda),
+    toNullableInt(total),
     status,
     normalizeSnapshotValue(keterangan),
   ];
@@ -104,7 +114,12 @@ async function simpanRiwayatPengiriman(data, status, keterangan = null) {
       noPelanggan: data?.no_pelanggan ?? null,
       idPelanggan: data?.id_pelanggan ?? null,
       nama: data?.nama ?? null,
+      alamat: data?.alamat ?? null,
       hp: data?.hp ?? null,
+      bulan: data?.bulan ?? null,
+      tagihan: data?.tagihan ?? null,
+      denda: data?.denda ?? null,
+      total: data?.total ?? null,
       status,
       keterangan,
     });
@@ -570,7 +585,12 @@ exports.getRiwayatPengiriman = async (req, res) => {
         no_pelanggan,
         id_pelanggan,
         nama,
+        alamat,
         hp,
+        bulan,
+        tagihan,
+        denda,
+        total,
         status,
         tanggal,
         keterangan_gagal
@@ -588,7 +608,12 @@ exports.getRiwayatPengiriman = async (req, res) => {
       no_pelanggan: formatSnapshotField(row.no_pelanggan),
       id_pelanggan: formatSnapshotField(row.id_pelanggan),
       nama: formatSnapshotField(row.nama),
+      alamat: formatSnapshotField(row.alamat),
       hp: formatSnapshotField(row.hp),
+      bulan: row.bulan !== null && row.bulan !== undefined ? Number(row.bulan) : null,
+      tagihan: row.tagihan !== null && row.tagihan !== undefined ? Number(row.tagihan) : null,
+      denda: row.denda !== null && row.denda !== undefined ? Number(row.denda) : null,
+      total: row.total !== null && row.total !== undefined ? Number(row.total) : null,
       status: row.status,
       tanggal: row.tanggal,
       keterangan_gagal: row.keterangan_gagal || null,

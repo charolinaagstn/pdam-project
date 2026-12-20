@@ -100,7 +100,7 @@ function isHeaderRow(row) {
 }
 
 function parseNonNegativeInt(val) {
-    if (val == null || String(val).trim() === "") return 0;
+    if (val == null || String(val).trim() === "") return null;
     if (typeof val === "number") {
         if (!Number.isFinite(val) || val < 0) return NaN;
         return Math.round(val);
@@ -183,7 +183,7 @@ exports.uploadExcel = async (req, res) => {
             }
 
             const hp = await pilihNomorHP(row[9], row[10]);
-            const perluCek = !hp || !no_pelanggan;
+            const perluCek = !hp || !no_pelanggan || bulan === null || total === null;
             if (perluCek) {
                 countPerluPemeriksaan++;
             }
@@ -214,15 +214,20 @@ exports.uploadExcel = async (req, res) => {
                 );
 
                 if (existing) {
+                    const existingBulan = existing.bulan === null || existing.bulan === undefined ? null : Number(existing.bulan);
+                    const existingTagihan = existing.tagihan === null || existing.tagihan === undefined ? null : Number(existing.tagihan);
+                    const existingDenda = existing.denda === null || existing.denda === undefined ? null : Number(existing.denda);
+                    const existingTotal = existing.total === null || existing.total === undefined ? null : Number(existing.total);
+
                     const isIdentical =
                         (existing.id_pelanggan || "") === item.id_pelanggan &&
                         (existing.no_pelanggan || "") === item.no_pelanggan &&
                         (existing.nama || "") === item.nama &&
                         (existing.alamat || "") === item.alamat &&
-                        Number(existing.bulan || 0) === item.bulan &&
-                        Number(existing.tagihan || 0) === item.tagihan &&
-                        Number(existing.denda || 0) === item.denda &&
-                        Number(existing.total || 0) === item.total &&
+                        existingBulan === item.bulan &&
+                        existingTagihan === item.tagihan &&
+                        existingDenda === item.denda &&
+                        existingTotal === item.total &&
                         (existing.hp || null) === (item.hp || null);
 
                     if (isIdentical) {

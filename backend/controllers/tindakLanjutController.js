@@ -7,6 +7,8 @@ const {
   getKonfigurasiMap,
   evaluasiKandidat,
   catatRiwayatTindakan,
+  getEpisodeTerbaru,
+  toNullableInt,
 } = require("../helpers/tindakLanjutSync");
 const { generateSuratPdf } = require("../helpers/generateSuratPdf");
 
@@ -184,14 +186,18 @@ function buildMonitoringWhere(query, configMap) {
 
   if (bulan && bulan !== "semua") {
     if (bulan === "1-2" || bulan === "himbauan_biasa") {
-      whereClauses.push("bulan_tunggakan BETWEEN 1 AND ?");
+      whereClauses.push("bulan_tunggakan IS NOT NULL AND bulan_tunggakan BETWEEN 1 AND ?");
       params.push(batasBiasa);
     } else if (bulan === "3+" || bulan === "kandidat_sp") {
-      whereClauses.push("bulan_tunggakan >= ?");
+      whereClauses.push("bulan_tunggakan IS NOT NULL AND bulan_tunggakan >= ?");
       params.push(minSp);
     } else if (bulan === "kandidat_pemutusan") {
-      whereClauses.push("bulan_tunggakan >= ?");
+      whereClauses.push("bulan_tunggakan IS NOT NULL AND bulan_tunggakan >= ?");
       params.push(minPemutusan);
+    } else if (bulan === "data_belum_tersedia" || bulan === "kosong") {
+      whereClauses.push("bulan_tunggakan IS NULL");
+    } else if (bulan === "0" || bulan === "tanpa_tunggakan") {
+      whereClauses.push("bulan_tunggakan = 0");
     } else if (/^\d+$/.test(bulan)) {
       whereClauses.push("bulan_tunggakan = ?");
       params.push(Number(bulan));
@@ -204,17 +210,17 @@ function buildMonitoringWhere(query, configMap) {
   if (kandidat && kandidat !== "semua") {
     if (kandidat === "himbauan_biasa") {
       whereClauses.push(
-        "status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan BETWEEN 1 AND ?",
+        "status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan IS NOT NULL AND bulan_tunggakan BETWEEN 1 AND ?",
       );
       params.push(batasBiasa);
     } else if (kandidat === "kandidat_sp") {
       whereClauses.push(
-        "status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan >= ? AND bulan_tunggakan < ?",
+        "status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan IS NOT NULL AND bulan_tunggakan >= ? AND bulan_tunggakan < ?",
       );
       params.push(minSp, minPemutusan);
     } else if (kandidat === "kandidat_pemutusan") {
       whereClauses.push(
-        "status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan >= ?",
+        "status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan IS NOT NULL AND bulan_tunggakan >= ?",
       );
       params.push(minPemutusan);
     } else if (kandidat === "selesai") {
@@ -283,12 +289,17 @@ exports.getTindakLanjut = async (req, res) => {
     const summaryRow = await dbGet(
       `SELECT
         COUNT(*) AS total,
+        SUM(CASE WHEN hasil_pengiriman = 'berhasil' THEN 1 ELSE 0 END) AS berhasilDihimbau,
+        SUM(CASE WHEN hasil_pengiriman = 'gagal' THEN 1 ELSE 0 END) AS gagalKirim,
+        SUM(CASE WHEN status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' THEN 1 ELSE 0 END) AS dalamPemantauan,
+        SUM(CASE WHEN status_pembayaran = 'lunas_terverifikasi' OR status_tindak_lanjut = 'selesai' THEN 1 ELSE 0 END) AS selesaiAtauLunas,
         SUM(CASE WHEN status_pembayaran = 'belum_diverifikasi' THEN 1 ELSE 0 END) AS belumDiverifikasi,
         SUM(CASE WHEN status_pembayaran = 'masih_menunggak' THEN 1 ELSE 0 END) AS masihMenunggak,
         SUM(CASE WHEN status_pembayaran = 'lunas_terverifikasi' THEN 1 ELSE 0 END) AS lunasTerverifikasi,
         SUM(CASE WHEN status_pembayaran = 'perlu_klarifikasi' THEN 1 ELSE 0 END) AS perluKlarifikasi,
-        SUM(CASE WHEN status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan >= ? AND bulan_tunggakan < ? THEN 1 ELSE 0 END) AS kandidatSp,
-        SUM(CASE WHEN status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan >= ? THEN 1 ELSE 0 END) AS kandidatPemutusan
+        SUM(CASE WHEN bulan_tunggakan IS NULL OR total_tunggakan IS NULL THEN 1 ELSE 0 END) AS dataBelumTersedia,
+        SUM(CASE WHEN status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan IS NOT NULL AND bulan_tunggakan >= ? AND bulan_tunggakan < ? THEN 1 ELSE 0 END) AS kandidatSp,
+        SUM(CASE WHEN status_pembayaran != 'lunas_terverifikasi' AND status_tindak_lanjut != 'selesai' AND bulan_tunggakan IS NOT NULL AND bulan_tunggakan >= ? THEN 1 ELSE 0 END) AS kandidatPemutusan
        FROM tindak_lanjut ${whereSql}`,
       [minSp, minPemutusan, minPemutusan, ...params],
     );
@@ -314,10 +325,15 @@ exports.getTindakLanjut = async (req, res) => {
       data,
       summary: {
         total: totalData,
+        berhasilDihimbau: summaryRow?.berhasilDihimbau || 0,
+        gagalKirim: summaryRow?.gagalKirim || 0,
+        dalamPemantauan: summaryRow?.dalamPemantauan || 0,
+        selesaiAtauLunas: summaryRow?.selesaiAtauLunas || 0,
         belumDiverifikasi: summaryRow?.belumDiverifikasi || 0,
         masihMenunggak: summaryRow?.masihMenunggak || 0,
         lunasTerverifikasi: summaryRow?.lunasTerverifikasi || 0,
         perluKlarifikasi: summaryRow?.perluKlarifikasi || 0,
+        dataBelumTersedia: summaryRow?.dataBelumTersedia || 0,
         kandidatSp: summaryRow?.kandidatSp || 0,
         kandidatPemutusan: summaryRow?.kandidatPemutusan || 0,
       },
@@ -520,13 +536,28 @@ exports.terbitkanDokumen = async (req, res) => {
       });
     }
 
-    const nominalInput =
-      req.body.nominal_tunggakan !== undefined && req.body.nominal_tunggakan !== ""
-        ? Number(req.body.nominal_tunggakan)
-        : Number(record.total_tunggakan || 0);
-    const nominalTunggakan = Number.isFinite(nominalInput) && nominalInput >= 0
-      ? Math.round(nominalInput)
-      : Number(record.total_tunggakan || 0);
+    const parsedNominalInput = toNullableInt(req.body.nominal_tunggakan);
+    const nominalTunggakan =
+      parsedNominalInput !== null && parsedNominalInput >= 0
+        ? parsedNominalInput
+        : toNullableInt(record.total_tunggakan);
+    const bulanSnapshot = toNullableInt(record.bulan_tunggakan);
+
+    if (kategori !== "berita_acara") {
+      if (
+        bulanSnapshot === null ||
+        bulanSnapshot <= 0 ||
+        nominalTunggakan === null ||
+        nominalTunggakan <= 0
+      ) {
+        removeUploadedFileIfAny();
+        return res.status(400).json({
+          success: false,
+          error:
+            "Data tunggakan bernilai nol atau belum tersedia; surat peringatan/pemutusan yang valid tidak dapat diterbitkan.",
+        });
+      }
+    }
 
     let newStatusTindakLanjut = record.status_tindak_lanjut;
     if (kategori === "sp1" || kategori === "sp2" || kategori === "sp3") {
@@ -590,7 +621,7 @@ exports.terbitkanDokumen = async (req, res) => {
           statusPelaksanaan,
           alasanPenundaan,
           nominalTunggakan,
-          Number(record.bulan_tunggakan) || 0,
+          toNullableInt(record.bulan_tunggakan),
           adminPencatat,
           keterangan,
           templateCatatan,
@@ -908,30 +939,63 @@ exports.tambahDariPelanggan = async (req, res) => {
     let tindakLanjutId = null;
 
     await withTransaction(async () => {
-      const existing = await dbGet("SELECT * FROM tindak_lanjut WHERE no_pelanggan = ?", [keyNo]);
-      if (existing) {
-        tindakLanjutId = existing.id;
+      const latest = await getEpisodeTerbaru(keyNo);
+      const isClosed =
+        latest &&
+        (latest.status_tindak_lanjut === "selesai" ||
+          latest.status_pembayaran === "lunas_terverifikasi");
+
+      if (latest && !isClosed) {
+        await dbRun(
+          `UPDATE tindak_lanjut SET
+            pelanggan_id = COALESCE(pelanggan_id, ?),
+            id_pelanggan = COALESCE(NULLIF(TRIM(id_pelanggan), ''), ?),
+            nama = CASE WHEN NULLIF(TRIM(nama), '') IS NULL OR nama = '-' THEN COALESCE(?, nama) ELSE nama END,
+            alamat = COALESCE(NULLIF(TRIM(alamat), ''), ?),
+            hp = COALESCE(NULLIF(TRIM(hp), ''), ?),
+            bulan_tunggakan = COALESCE(bulan_tunggakan, ?),
+            tagihan = COALESCE(tagihan, ?),
+            denda = COALESCE(denda, ?),
+            total_tunggakan = COALESCE(total_tunggakan, ?),
+            updated_at = CURRENT_TIMESTAMP
+           WHERE id = ?`,
+          [
+            pel.id,
+            pel.id_pelanggan || null,
+            pel.nama || null,
+            pel.alamat || null,
+            pel.hp || null,
+            toNullableInt(pel.bulan),
+            toNullableInt(pel.tagihan),
+            toNullableInt(pel.denda),
+            toNullableInt(pel.total),
+            latest.id,
+          ],
+        );
+        tindakLanjutId = latest.id;
         return;
       }
 
+      const nextEpisode = latest ? Number(latest.episode_ke || 1) + 1 : 1;
       const ins = await dbRun(
         `INSERT INTO tindak_lanjut (
-          pelanggan_id, no_pelanggan, id_pelanggan, nama, alamat, hp,
+          pelanggan_id, no_pelanggan, episode_ke, id_pelanggan, nama, alamat, hp,
           bulan_tunggakan, tagihan, denda, total_tunggakan,
           hasil_pengiriman, status_pembayaran, status_tindak_lanjut,
           tanggal_tindakan_terakhir, catatan_terakhir
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'belum_dikirim', 'belum_diverifikasi', 'dalam_pemantauan', CURRENT_TIMESTAMP, 'Dimasukkan ke pemantauan tindak lanjut oleh Admin')`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'belum_dikirim', 'belum_diverifikasi', 'dalam_pemantauan', CURRENT_TIMESTAMP, 'Dimasukkan ke pemantauan tindak lanjut oleh Admin')`,
         [
           pel.id,
           keyNo,
+          nextEpisode,
           pel.id_pelanggan || null,
           pel.nama || "-",
           pel.alamat || null,
           pel.hp || null,
-          Number(pel.bulan) || 0,
-          Number(pel.tagihan) || 0,
-          Number(pel.denda) || 0,
-          Number(pel.total) || 0,
+          toNullableInt(pel.bulan),
+          toNullableInt(pel.tagihan),
+          toNullableInt(pel.denda),
+          toNullableInt(pel.total),
         ],
       );
       tindakLanjutId = ins.lastID;
@@ -1190,11 +1254,18 @@ exports.eksporLaporan = async (req, res) => {
         return {
           No: idx + 1,
           "No. Pelanggan": r.no_pelanggan || "-",
+          Episode: Number(r.episode_ke || 1),
           "Nama Pelanggan": r.nama || "-",
           Alamat: r.alamat || "-",
           "No. WhatsApp": r.hp || "-",
-          "Bulan Tunggakan": Number(r.bulan_tunggakan) || 0,
-          "Total Tunggakan (Rp)": Number(r.total_tunggakan) || 0,
+          "Bulan Tunggakan":
+            r.bulan_tunggakan !== null && r.bulan_tunggakan !== undefined
+              ? Number(r.bulan_tunggakan)
+              : "Data belum tersedia",
+          "Total Tunggakan (Rp)":
+            r.total_tunggakan !== null && r.total_tunggakan !== undefined
+              ? Number(r.total_tunggakan)
+              : "Data belum tersedia",
           "Tanggal Himbauan": formatTanggalDisplay(r.tanggal_himbauan),
           "Hasil WA": r.hasil_pengiriman || "-",
           "Hari Setelah Himbauan": enriched.hari_setelah_himbauan ?? "-",
@@ -1240,8 +1311,14 @@ exports.eksporLaporan = async (req, res) => {
         "Nama Pelanggan": r.nama_pelanggan,
         "Tanggal Penerbitan": r.tanggal_penerbitan,
         "Tanggal Penyampaian": r.tanggal_penyampaian || "-",
-        "Bulan Tunggakan": Number(r.bulan_tunggakan) || 0,
-        "Nominal Tunggakan (Rp)": Number(r.nominal_tunggakan) || 0,
+        "Bulan Tunggakan":
+          r.bulan_tunggakan !== null && r.bulan_tunggakan !== undefined
+            ? Number(r.bulan_tunggakan)
+            : "Data belum tersedia",
+        "Nominal Tunggakan (Rp)":
+          r.nominal_tunggakan !== null && r.nominal_tunggakan !== undefined
+            ? Number(r.nominal_tunggakan)
+            : "Data belum tersedia",
         "Status Pembayaran Saat Ini": LABEL_PEMBAYARAN[r.status_pembayaran] || "Belum Diverifikasi",
         "Admin Pencatat": r.admin_pencatat,
         Keterangan: r.keterangan || "-",

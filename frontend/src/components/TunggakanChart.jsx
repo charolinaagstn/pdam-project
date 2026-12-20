@@ -17,6 +17,8 @@ const TooltipKustom = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   const w = WARNA[d.bulan] || WARNA[3];
+  const hasTotal = d.total !== null && d.total !== undefined;
+  const hasBulan = d.bulan !== null && d.bulan !== undefined;
   return (
     <div style={{
       background: "#fff", border: `1px solid ${w.lembut}`,
@@ -25,11 +27,11 @@ const TooltipKustom = ({ active, payload }) => {
       fontFamily: "var(--font-utama)", maxWidth: 220,
     }}>
       <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 5 }}>{d.fullNama}</div>
-      <div style={{ fontSize: 18, fontWeight: 800, color: w.batang, fontFamily: "var(--font-judul)" }}>
-        Rp {d.total.toLocaleString("id-ID")}
+      <div style={{ fontSize: 18, fontWeight: 800, color: hasTotal ? w.batang : "#64748b", fontFamily: "var(--font-judul)" }}>
+        {hasTotal ? `Rp ${Number(d.total).toLocaleString("id-ID")}` : "Data belum tersedia"}
       </div>
       <div style={{ marginTop: 6, display: "inline-block", padding: "2px 8px", borderRadius: 6, background: w.lembut, color: w.batang, fontSize: 11, fontWeight: 600 }}>
-        {d.bulan} bulan tunggakan
+        {hasBulan ? `${d.bulan} bulan tunggakan` : "Bulan belum tersedia"}
       </div>
     </div>
   );
@@ -53,10 +55,10 @@ function namaLabel(nama, maxLen) {
 export default function TunggakanChart({ data }) {
   const [limit, setLimit] = useState(20);
 
-  // Data sudah bersih (number) dari backend
+  // Data sudah bersih (number / null) dari backend
   const sorted = useMemo(() => {
     if (!data?.length) return [];
-    return [...data].sort((a, b) => b.total - a.total);
+    return [...data].sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
   }, [data]);
 
   if (!sorted.length) return null;

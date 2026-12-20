@@ -29,7 +29,8 @@ function formatTanggalIndo(value) {
 }
 
 function formatRupiah(num) {
-  return `Rp ${Number(num || 0).toLocaleString("id-ID")}`;
+  if (num === null || num === undefined) return "Data belum tersedia";
+  return `Rp ${Number(num).toLocaleString("id-ID")}`;
 }
 
 function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -208,17 +209,28 @@ async function generateSuratPdf(dokumen, detailTindakLanjut, configMap = {}) {
   ctx.fillText("IDENTITAS PELANGGAN & RINCIAN TUNGGAKAN", marginX + 14, boxY);
 
   boxY += 18;
+  const bulanSnapshot =
+    dokumen.bulan_tunggakan !== null && dokumen.bulan_tunggakan !== undefined
+      ? dokumen.bulan_tunggakan
+      : detailTindakLanjut?.bulan_tunggakan;
+  const nominalSnapshot =
+    dokumen.nominal_tunggakan !== null && dokumen.nominal_tunggakan !== undefined
+      ? dokumen.nominal_tunggakan
+      : detailTindakLanjut?.total_tunggakan;
+
   const custRows = [
-    ["Nomor Pelanggan (No SL)", detailTindakLanjut?.no_pelanggan || dokumen.no_pelanggan || "-"],
-    ["Nama Pelanggan", detailTindakLanjut?.nama || dokumen.nama_pelanggan || "-"],
+    ["Nomor Pelanggan (No SL)", dokumen.no_pelanggan || detailTindakLanjut?.no_pelanggan || "-"],
+    ["Nama Pelanggan", dokumen.nama_pelanggan || detailTindakLanjut?.nama || "-"],
     ["Alamat", detailTindakLanjut?.alamat || "-"],
     [
       "Jumlah Bulan Tunggakan",
-      `${dokumen.bulan_tunggakan ?? detailTindakLanjut?.bulan_tunggakan ?? 0} Bulan`,
+      bulanSnapshot !== null && bulanSnapshot !== undefined
+        ? `${bulanSnapshot} Bulan`
+        : "Data belum tersedia",
     ],
     [
       "Total Nominal Tunggakan",
-      formatRupiah(dokumen.nominal_tunggakan ?? detailTindakLanjut?.total_tunggakan ?? 0),
+      formatRupiah(nominalSnapshot),
     ],
   ];
 
