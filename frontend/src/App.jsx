@@ -1,19 +1,31 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import PageHeader from "./components/PageHeader";
 import AdminMiddleware from "./components/AdminMiddleware";
-
-import Dashboard from "./pages/Dashboard";
-import Pelanggan from "./pages/Pelanggan";
-import Kirim from "./pages/Kirim";
-import Riwayat from "./pages/Riwayat";
-import TindakLanjut from "./pages/TindakLanjut";
-import DetailTindakLanjut from "./pages/DetailTindakLanjut";
-import KoneksiWhatsApp from "./pages/KoneksiWhatsApp";
 import SignInPage from "./pages/SignInPage";
 import SignUpPage from "./pages/SignUpPage";
+
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Pelanggan = lazy(() => import("./pages/Pelanggan"));
+const Kirim = lazy(() => import("./pages/Kirim"));
+const Riwayat = lazy(() => import("./pages/Riwayat"));
+const TindakLanjut = lazy(() => import("./pages/TindakLanjut"));
+const DetailTindakLanjut = lazy(() => import("./pages/DetailTindakLanjut"));
+const KoneksiWhatsApp = lazy(() => import("./pages/KoneksiWhatsApp"));
+
+function RouteFallback() {
+  return (
+    <div className="page-content flex min-h-[260px] items-center justify-center">
+      <div className="inline-flex items-center gap-2.5 rounded-[6px] border border-[#dde1e7] bg-white px-4 py-2.5 text-[13px] font-medium text-[#525c6a] shadow-[var(--f2-shadow-2)]">
+        <Loader2 size={16} className="animate-spin text-[#0f5499]" aria-hidden="true" />
+        Memuat halaman...
+      </div>
+    </div>
+  );
+}
 
 function ProtectedLayout() {
   const [collapsed, setCollapsed] = useState(false);
@@ -63,23 +75,30 @@ function ProtectedLayout() {
   }, [mobileNavigationOpen]);
 
   return (
-    <div className="app-shell min-h-screen bg-slate-50">
+    <div className="app-shell">
+      <a href="#main-content" className="f2-skip-link">
+        Loncat ke konten utama
+      </a>
+
       <Sidebar
         collapsed={collapsed}
-        setCollapsed={setCollapsed}
         mobileOpen={mobileNavigationOpen}
         onMobileClose={() => setMobileNavigationOpen(false)}
       />
 
       <div className={`app-content${collapsed ? " is-collapsed" : ""}`}>
         <Header
+          collapsed={collapsed}
+          onToggleCollapsed={() => setCollapsed((value) => !value)}
           onOpenNavigation={() => setMobileNavigationOpen(true)}
           navigationOpen={mobileNavigationOpen}
           menuButtonRef={menuButtonRef}
         />
-        <main className="min-w-0">
+        <main id="main-content" className="min-w-0">
           <PageHeader />
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

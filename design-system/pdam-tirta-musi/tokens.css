@@ -1,0 +1,122 @@
+/* ==========================================================================
+   PDAM TIRTA MUSI — UNIT PELAYANAN KM IV
+   Design System Tokens — Fluent 2 × Data-Dense Dashboard × Inclusive Design
+   Source of truth generated from ui-ux-pro-max catalog & official logo.png
+   ========================================================================== */
+
+:root {
+  /* ── Brand Ramp: Fluent Communication Cobalt × Perumda Tirta Musi ── */
+  --f2-brand: #0f5499;
+  --f2-brand-hover: #0b3f75;
+  --f2-brand-pressed: #082f58;
+  --f2-brand-deep: #0a3563;
+  --f2-brand-soft: #ebf3fa;
+  --f2-brand-soft-hover: #dceaf7;
+  --f2-brand-border: #b8d2ec;
+  --f2-focus-ring: #0f5499;
+
+  /* ── Institutional Trim: Ampera Bridge Gold (logo.png, restrained use) ── */
+  --f2-gold: #d4b12a;
+  --f2-gold-soft: #fbf5de;
+  --f2-gold-border: #e7d07a;
+  --f2-gold-text: #6d5300;
+
+  /* ── Layered Neutral Surfaces (Fluent 2 Mica Hierarchy) ── */
+  --f2-canvas: #f0f2f5;          /* Layer 0: Mica workspace base */
+  --f2-shell: #f6f7f9;           /* Navigation rail & command chrome */
+  --f2-topbar: rgba(246, 247, 249, 0.94);
+  --f2-surface: #ffffff;         /* Layer 1: Elevated cards, tables, modals */
+  --f2-surface-subtle: #f7f8fa;  /* Table header, filter wells, inset strips */
+  --f2-surface-muted: #ebedf0;   /* Disabled wells, track backgrounds */
+  --f2-surface-hover: #eef3f9;   /* Row hover & interactive neutral tint */
+  --f2-overlay: rgba(16, 24, 40, 0.48);
+
+  /* ── Neutral Strokes (Fluent 2 Elevation Hairlines) ── */
+  --f2-border: #dde1e7;          /* Default card/section hairline */
+  --f2-border-subtle: #e9ecf0;   /* Row dividers inside tables */
+  --f2-border-bottom: #c7cdd6;   /* Tactile bottom stroke on Layer 1 surfaces */
+  --f2-border-control: #8a94a6;  /* High-contrast resting control border (>=3:1) */
+  --f2-border-control-hover: #5e6a7e;
+
+  /* ── Typography Colors (Inclusive Design AA+/AAA leaning) ── */
+  --f2-ink-1: #1b2028;           /* Primary text (~16.2:1 on white) */
+  --f2-ink-2: #374151;           /* Secondary body (~10.3:1 on white) */
+  --f2-ink-3: #525c6a;           /* Labels, table headers, meta (~6.7:1 on white) */
+  --f2-ink-subtle: #5f6978;      /* Placeholders & hints (~5.5:1 on white) */
+  --f2-ink-on-brand: #ffffff;
+
+  /* ── Semantic Status Ramp (Color + Icon + Text — never color alone) ── */
+  --f2-success: #0e6027;
+  --f2-success-fill: #107c10;
+  --f2-success-bg: #edf7ef;
+  --f2-success-border: #a7dfb2;
+
+  --f2-warning: #8a4b00;
+  --f2-warning-fill: #c87000;
+  --f2-warning-bg: #fff6e5;
+  --f2-warning-border: #f5ce87;
+
+  --f2-escalated: #9a3412;
+  --f2-escalated-fill: #c2410c;
+  --f2-escalated-bg: #fff2eb;
+  --f2-escalated-border: #f4b89b;
+
+  --f2-danger: #a4161a;
+  --f2-danger-fill: #c50f1f;
+  --f2-danger-hover: #a00c19;
+  --f2-danger-bg: #fdf1f1;
+  --f2-danger-border: #f2b6b8;
+
+  --f2-info: #0f5499;
+  --f2-info-fill: #0f6cbd;
+  --f2-info-bg: #ecf3fa;
+  --f2-info-border: #b8d2ec;
+
+  --f2-violet: #4e2a84;
+  --f2-violet-fill: #623aa2;
+  --f2-violet-bg: #f4effa;
+  --f2-violet-border: #cdbbe8;
+
+  --f2-neutral-badge: #3f4856;
+  --f2-neutral-badge-bg: #f3f4f6;
+  --f2-neutral-badge-border: #d1d5db;
+
+  /* ── Typography Families (verified in ui-ux-pro-max google-fonts.csv) ── */
+  --font-utama: 'Public Sans', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-judul: 'Public Sans', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* ── Spacing Scale (Dense / Operations Dashboard — 4px base rhythm) ── */
+  --f2-space-1: 4px;
+  --f2-space-2: 8px;
+  --f2-space-3: 12px;
+  --f2-space-4: 16px;
+  --f2-space-5: 20px;
+  --f2-space-6: 24px;
+  --f2-space-8: 32px;
+
+  /* ── Shell Dimensions ── */
+  --f2-topbar-h: 56px;
+  --f2-sidebar-w: 244px;
+  --f2-sidebar-w-collapsed: 60px;
+  --f2-content-max: 1600px;
+
+  /* ── Border Radii (Fluent 2 Crisp Geometry) ── */
+  --f2-radius-xs: 2px;
+  --f2-radius-control: 4px;      /* Buttons, inputs, selects, badges */
+  --f2-radius-item: 6px;         /* Nav items, subtle icon wells, pills */
+  --f2-radius-surface: 8px;      /* Cards, panels, tables, MessageBars */
+  --f2-radius-dialog: 10px;      /* Modal dialogs, sheets */
+
+  /* ── Elevation Shadows (Fluent 2 subtle ambient + key) ── */
+  --f2-shadow-2: 0 1px 2px rgba(16, 24, 40, 0.05), 0 0 1px rgba(16, 24, 40, 0.06);
+  --f2-shadow-4: 0 2px 6px rgba(16, 24, 40, 0.08), 0 0 1px rgba(16, 24, 40, 0.08);
+  --f2-shadow-16: 0 8px 24px rgba(16, 24, 40, 0.14), 0 0 1px rgba(16, 24, 40, 0.12);
+  --f2-shadow-64: 0 24px 56px rgba(16, 24, 40, 0.22), 0 0 2px rgba(16, 24, 40, 0.12);
+
+  /* ── Motion (Fluent 2 decelerate, calm 3/10 intensity) ── */
+  --f2-ease: cubic-bezier(0.33, 0, 0, 1);
+  --f2-duration-fast: 120ms;
+  --f2-duration-normal: 180ms;
+  --f2-duration-panel: 240ms;
+}

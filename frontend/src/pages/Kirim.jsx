@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { createElement, useEffect, useState, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   getPelanggan,
@@ -7,6 +7,9 @@ import {
   stopPengiriman,
 } from "../services/api";
 import { useWhatsAppStatus } from "../hooks/useWhatsAppStatus";
+import ModalDialog from "../components/ui/ModalDialog";
+import MessageBar from "../components/ui/MessageBar";
+import SummaryCard from "../components/SummaryCard";
 import {
   Send,
   Users,
@@ -19,133 +22,102 @@ import {
   X,
   StopCircle,
   Smartphone,
+  ShieldCheck,
 } from "lucide-react";
 
-// ── Komponen Konfirmasi Modal ──
 function KonfirmasiModal({ total, onConfirm, onCancel }) {
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-[masuk-pudar_0.2s_ease]">
-      <div role="dialog" aria-modal="true" aria-labelledby="confirm-send-title" onKeyDown={(event) => event.key === "Escape" && onCancel()} className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 max-h-[calc(100dvh-2rem)] overflow-y-auto animate-[masuk-pudar_0.25s_ease]">
-        {/* Header */}
-        <div className="px-6 pt-6 pb-4">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center">
-              <AlertTriangle size={20} className="text-amber-500" />
-            </div>
-            <h3 id="confirm-send-title" className="font-judul text-[16px] font-bold text-slate-900">
-              Konfirmasi Pengiriman
-            </h3>
-          </div>
-          <p className="text-[13.5px] text-slate-500 leading-relaxed">
-            Anda akan mengirim notifikasi WhatsApp kepada{" "}
-            <span className="font-bold text-slate-800">{total} pelanggan</span>.
-            Pesan akan dikirim secara bertahap dalam batch (50 pesan per batch,
-            jeda 4–8 detik antar pesan, jeda 5 menit antar batch).
-          </p>
-          <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-[12px] text-amber-700">
-            Pastikan WhatsApp sudah terkoneksi di server sebelum memulai
-            pengiriman.
-          </div>
+    <ModalDialog
+      titleId="confirm-send-title"
+      title="Konfirmasi Pengiriman Himbauan"
+      icon={
+        <div className="w-8 h-8 bg-[#fff6e5] border border-[#f5ce87] rounded-[4px] flex items-center justify-center shrink-0">
+          <AlertTriangle size={16} className="text-[#8a4b00]" aria-hidden="true" />
         </div>
-
-        {/* Actions */}
-        <div className="flex items-center gap-3 px-6 pb-6 pt-2">
-          <button
-            onClick={onCancel}
-            className="flex-1 py-2.5 rounded-xl text-[13px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
-          >
-            Batal
-          </button>
-          <button
-            onClick={onConfirm}
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-semibold text-white bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 shadow-md hover:shadow-lg transition-all active:scale-[0.98]"
-          >
-            <Send size={14} />
-            Ya, Mulai Kirim
-          </button>
-        </div>
+      }
+      onClose={onCancel}
+      maxWidthClass="max-w-md"
+    >
+      <div className="px-5 py-5 sm:px-6 space-y-4">
+        <p className="text-[13px] text-[#374151] leading-relaxed">
+          Anda akan mengirim notifikasi WhatsApp kepada{" "}
+          <strong className="text-[#1b2028] tabular-nums">{total.toLocaleString("id-ID")} pelanggan</strong>.
+          Pesan dikirim bertahap dalam batch (50 pesan per batch, jeda 4–8 detik antar pesan, jeda 5 menit antar batch).
+        </p>
+        <MessageBar tone="warning" className="text-[12.5px]">
+          Pastikan sesi WhatsApp Gateway tetap aktif selama proses pengiriman berlangsung.
+        </MessageBar>
       </div>
-    </div>
+
+      <div className="flex items-center justify-end gap-2.5 border-t border-[#dde1e7] bg-[#f7f8fa] px-5 py-3.5 sm:px-6">
+        <button type="button" onClick={onCancel} className="f2-btn f2-btn-secondary">
+          Batal
+        </button>
+        <button type="button" onClick={onConfirm} className="f2-btn f2-btn-primary">
+          <Send size={14} aria-hidden="true" />
+          Ya, Mulai Kirim
+        </button>
+      </div>
+    </ModalDialog>
   );
 }
 
-// ── Komponen Progress Pengiriman ──
 function ProgressPanel({ data, onSelesai, onStop, stopping }) {
   if (!data || data.status === "idle") return null;
 
   const { total, terkirim, gagal, progress, batchSekarang, totalBatch, status } = data;
-
   const sedangKirim = status === "mengirim" || status === "menunggu_batch";
 
   const statusConfig = {
     mengirim: {
       label: "Sedang mengirim pesan...",
-      color: "text-blue-600",
-      bg: "bg-blue-50",
-      border: "border-blue-200",
-      bar: "bg-gradient-to-r from-blue-500 to-blue-400",
-      icon: <Loader2 size={16} className="text-blue-500 animate-spin" />,
+      tone: "info",
+      bar: "bg-[#0f5499]",
     },
     menunggu_batch: {
       label: "Jeda antar batch (5 menit)...",
-      color: "text-amber-600",
-      bg: "bg-amber-50",
-      border: "border-amber-200",
-      bar: "bg-gradient-to-r from-amber-500 to-amber-400",
-      icon: <Clock size={16} className="text-amber-500" />,
+      tone: "warning",
+      bar: "bg-[#c87000]",
     },
     selesai: {
       label: "Pengiriman selesai!",
-      color: "text-green-600",
-      bg: "bg-green-50",
-      border: "border-green-200",
-      bar: "bg-gradient-to-r from-green-500 to-green-400",
-      icon: <CheckCircle2 size={16} className="text-green-500" />,
+      tone: "success",
+      bar: "bg-[#107c10]",
     },
     dihentikan: {
       label: "Pengiriman dihentikan. Progress tersimpan, bisa dilanjutkan nanti.",
-      color: "text-orange-600",
-      bg: "bg-orange-50",
-      border: "border-orange-200",
-      bar: "bg-gradient-to-r from-orange-500 to-orange-400",
-      icon: <StopCircle size={16} className="text-orange-500" />,
+      tone: "warning",
+      bar: "bg-[#c2410c]",
     },
   };
 
   const cfg = statusConfig[status] || statusConfig.mengirim;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mb-6 animate-[masuk-pudar_0.4s_ease]">
-      {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+    <section className="f2-panel overflow-hidden mb-5" aria-label="Progress pengiriman">
+      <div className="f2-panel-header">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
-            <MessageSquare size={16} className="text-blue-600" />
-          </div>
-          <h2 className="font-judul text-[14px] font-bold text-slate-900">
-            Progress Pengiriman
-          </h2>
+          <span className="flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#b8d2ec] bg-[#ebf3fa] text-[#0f5499]">
+            <MessageSquare size={14} aria-hidden="true" />
+          </span>
+          <h2 className="text-[14px] font-bold text-[#1b2028]">Progress Pengiriman</h2>
         </div>
         <div className="flex items-center gap-2">
-          {/* Tombol Stop - tampil saat sedang mengirim */}
           {sedangKirim && (
             <button
+              type="button"
               onClick={onStop}
               disabled={stopping}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[12px] font-semibold transition-all duration-200 ${
-                stopping
-                  ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-                  : "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 active:scale-[0.97]"
-              }`}
+              className={`f2-btn f2-btn-sm ${stopping ? "f2-btn-secondary" : "f2-btn-danger-outline"}`}
             >
               {stopping ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" />
+                  <Loader2 size={13} className="animate-spin" aria-hidden="true" />
                   Menghentikan...
                 </>
               ) : (
                 <>
-                  <StopCircle size={13} />
+                  <StopCircle size={13} aria-hidden="true" />
                   Stop Pengiriman
                 </>
               )}
@@ -153,83 +125,60 @@ function ProgressPanel({ data, onSelesai, onStop, stopping }) {
           )}
           {(status === "selesai" || status === "dihentikan") && (
             <button
+              type="button"
               onClick={onSelesai}
-              className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+              aria-label="Tutup panel progress"
+              className="f2-btn f2-btn-subtle f2-btn-sm px-2"
             >
-              <X size={14} />
+              <X size={15} aria-hidden="true" />
             </button>
           )}
         </div>
       </div>
 
-      <div className="p-6">
-        {/* Stats Grid */}
-        <div className="grid grid-cols-4 gap-3 mb-5">
-          <div className="bg-slate-50 rounded-xl p-3 text-center">
-            <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide mb-1">
-              Total
-            </div>
-            <div className="font-judul text-[18px] font-bold text-slate-800">
-              {total}
-            </div>
+      <div className="p-4 sm:p-5 space-y-4">
+        <div className="f2-metric-strip grid-cols-2 sm:grid-cols-4">
+          <div className="f2-metric-cell border-b border-r border-[#e9ecf0] sm:border-b-0">
+            <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#525c6a]">Total</div>
+            <div className="mt-1 text-[20px] font-bold text-[#1b2028] tabular-nums">{total}</div>
           </div>
-          <div className="bg-green-50 rounded-xl p-3 text-center">
-            <div className="text-[11px] text-green-500 font-semibold uppercase tracking-wide mb-1">
-              Terkirim
-            </div>
-            <div className="font-judul text-[18px] font-bold text-green-600">
-              {terkirim}
-            </div>
+          <div className="f2-metric-cell border-b border-[#e9ecf0] sm:border-b-0 sm:border-r">
+            <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#0e6027]">Terkirim</div>
+            <div className="mt-1 text-[20px] font-bold text-[#0e6027] tabular-nums">{terkirim}</div>
           </div>
-          <div className="bg-red-50 rounded-xl p-3 text-center">
-            <div className="text-[11px] text-red-400 font-semibold uppercase tracking-wide mb-1">
-              Gagal
-            </div>
-            <div className="font-judul text-[18px] font-bold text-red-500">
-              {gagal}
-            </div>
+          <div className="f2-metric-cell border-r border-[#e9ecf0]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#a4161a]">Gagal</div>
+            <div className="mt-1 text-[20px] font-bold text-[#a4161a] tabular-nums">{gagal}</div>
           </div>
-          <div className="bg-blue-50 rounded-xl p-3 text-center">
-            <div className="text-[11px] text-blue-400 font-semibold uppercase tracking-wide mb-1">
-              Batch
-            </div>
-            <div className="font-judul text-[18px] font-bold text-blue-600">
+          <div className="f2-metric-cell">
+            <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#0f5499]">Batch</div>
+            <div className="mt-1 text-[20px] font-bold text-[#0f5499] tabular-nums">
               {batchSekarang}/{totalBatch}
             </div>
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="mb-3">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[12px] font-semibold text-slate-500">
-              {progress}% selesai
-            </span>
-            <span className="text-[12px] text-slate-400">
+        <div>
+          <div className="flex items-center justify-between mb-1.5 text-[12px]">
+            <span className="font-semibold text-[#1b2028] tabular-nums">{progress}% selesai</span>
+            <span className="text-[#525c6a] tabular-nums">
               {terkirim + gagal} dari {total} diproses
             </span>
           </div>
-          <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+          <div className="h-2.5 w-full overflow-hidden rounded-[2px] border border-[#dde1e7] bg-[#ebedf0]">
             <div
-              className={`${cfg.bar} h-3 rounded-full transition-all duration-700 ease-out`}
+              className={`${cfg.bar} h-full transition-all duration-300 ease-out`}
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
-        {/* Status Badge */}
-        <div
-          className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-[12.5px] font-semibold ${cfg.bg} ${cfg.color} border ${cfg.border}`}
-        >
-          {cfg.icon}
-          {cfg.label}
-        </div>
+        <MessageBar tone={cfg.tone}>{cfg.label}</MessageBar>
       </div>
-    </div>
+    </section>
   );
 }
 
-// ── Panel Status Koneksi & QR WhatsApp ──
 function WhatsAppReadiness({ status, error }) {
   const ready = status?.status === "ready" && !error;
   const label = error
@@ -244,26 +193,24 @@ function WhatsAppReadiness({ status, error }) {
             ? "WhatsApp belum terhubung"
             : "Memeriksa koneksi WhatsApp";
   const message = error || status?.message || "Status koneksi sedang dimuat.";
-  const StatusIcon = ready ? CheckCircle2 : status?.status === "initializing" ? Loader2 : Smartphone;
 
   return (
-    <div className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${ready ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"}`}>
-      <div className="flex min-w-0 items-center gap-2.5">
-        <StatusIcon size={16} className={`shrink-0 ${ready ? "text-green-700" : "text-amber-700"} ${status?.status === "initializing" ? "animate-spin" : ""}`} aria-hidden="true" />
-        <div className="min-w-0">
-          <div className={`text-sm font-semibold ${ready ? "text-green-800" : "text-amber-900"}`}>{label}</div>
-          <div className="mt-0.5 text-xs text-slate-600">{message}</div>
-        </div>
-      </div>
-      <Link
-        to="/koneksi-whatsapp"
-        className="inline-flex min-h-9 shrink-0 items-center rounded-lg border border-white bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-      >
-        {ready ? "Kelola Koneksi" : "Hubungkan WhatsApp"}
-      </Link>
-    </div>
+    <MessageBar
+      tone={ready ? "success" : "warning"}
+      className="mb-5"
+      actions={
+        <Link to="/koneksi-whatsapp" className="f2-btn f2-btn-secondary f2-btn-sm">
+          <Smartphone size={13} aria-hidden="true" />
+          {ready ? "Kelola Koneksi" : "Hubungkan WhatsApp"}
+        </Link>
+      }
+    >
+      <div className="font-semibold">{label}</div>
+      <div className="text-[12px] opacity-90">{message}</div>
+    </MessageBar>
   );
 }
+
 function Kirim() {
   const [pelanggan, setPelanggan] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -276,7 +223,6 @@ function Kirim() {
   const { status: waStatus, error: waError } = useWhatsAppStatus();
   const intervalRef = useRef(null);
 
-  // Fetch data pelanggan
   const fetchPelanggan = useCallback(async () => {
     setDataError(null);
     try {
@@ -290,7 +236,6 @@ function Kirim() {
     }
   }, []);
 
-  // Fetch progress pengiriman
   const fetchProgress = useCallback(async () => {
     try {
       const result = await getProgress();
@@ -312,14 +257,12 @@ function Kirim() {
     }
   }, [fetchPelanggan]);
 
-  // Start polling
   const startPolling = useCallback(() => {
     if (intervalRef.current) clearInterval(intervalRef.current);
     fetchProgress();
     intervalRef.current = setInterval(fetchProgress, 3000);
   }, [fetchProgress]);
 
-  // Stop polling
   const stopPolling = useCallback(() => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -341,7 +284,6 @@ function Kirim() {
     return () => stopPolling();
   }, [sending, startPolling, stopPolling]);
 
-  // Hitung statistik
   const totalPelanggan = pelanggan?.length || 0;
   const belumDikirim =
     pelanggan?.filter(
@@ -349,14 +291,18 @@ function Kirim() {
         p.bulan > 0 &&
         p.hp &&
         p.hp !== "" &&
-        p.status_pengiriman !== "berhasil"
+        p.status_pengiriman !== "berhasil",
     ).length || 0;
   const sudahDikirim =
     pelanggan?.filter((p) => p.status_pengiriman === "berhasil").length || 0;
   const gagalKirim =
     pelanggan?.filter((p) => p.status_pengiriman === "gagal").length || 0;
 
-  // Handle kirim
+  const hasDataUnavailable = Boolean(dataError && !pelanggan);
+  const totalBatch = Math.ceil(belumDikirim / 50);
+  const menitKirim = Math.ceil((belumDikirim * 6) / 60);
+  const menitJeda = totalBatch > 1 ? (totalBatch - 1) * 5 : 0;
+
   const handleKirim = () => {
     setError(null);
     setShowKonfirmasi(true);
@@ -397,200 +343,224 @@ function Kirim() {
     progressData?.status === "menunggu_batch";
   const isWaReady = waStatus?.status === "ready" && !waError;
 
-  // ── Loading ──
   if (loading) {
     return (
-      <>
-        <div className="page-content min-h-[calc(100vh-80px)] flex flex-col items-center justify-center gap-4">
-          <div className="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-blue-500 animate-spin" />
-          <p className="text-sm text-slate-400">Memuat data...</p>
-        </div>
-      </>
+      <div className="page-content flex min-h-[260px] flex-col items-center justify-center gap-3">
+        <Loader2 size={24} className="animate-spin text-[#0f5499]" aria-hidden="true" />
+        <p className="text-[13px] text-[#525c6a]">Memuat data pengiriman...</p>
+      </div>
     );
   }
 
   return (
     <>
-      <div className="page-content min-h-[calc(100vh-65px)]">
-        {/* ── Judul Halaman ── */}
-        {/* ── Summary Cards ── */}
-        <div className="grid grid-cols-4 gap-4 mb-6 max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1 opacity-0 animate-[masuk-pudar_0.4s_ease_0.1s_forwards]">
-          {/* Total Pelanggan */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center">
-                <Users size={18} className="text-blue-600" />
-              </div>
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
-                Total Pelanggan
-              </span>
-            </div>
-            <div className="font-judul text-[22px] font-bold text-blue-600">
-              {dataError && !pelanggan ? "—" : totalPelanggan}
-            </div>
-          </div>
-
-          {/* Belum Dikirim */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center">
-                <Clock size={18} className="text-amber-500" />
-              </div>
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
-                Belum Dikirim
-              </span>
-            </div>
-            <div className="font-judul text-[22px] font-bold text-amber-500">
-              {dataError && !pelanggan ? "—" : belumDikirim}
-            </div>
-          </div>
-
-          {/* Sudah Dikirim */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 bg-green-50 rounded-xl flex items-center justify-center">
-                <CheckCircle2 size={18} className="text-green-500" />
-              </div>
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
-                Sudah Terkirim
-              </span>
-            </div>
-            <div className="font-judul text-[22px] font-bold text-green-600">
-              {dataError && !pelanggan ? "—" : sudahDikirim}
-            </div>
-          </div>
-
-          {/* Gagal */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-9 h-9 bg-red-50 rounded-xl flex items-center justify-center">
-                <XCircle size={18} className="text-red-500" />
-              </div>
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
-                Gagal Kirim
-              </span>
-            </div>
-            <div className="font-judul text-[22px] font-bold text-red-500">
-              {dataError && !pelanggan ? "—" : gagalKirim}
-            </div>
-          </div>
-        </div>
-
-        {/* ── Status Koneksi & QR WhatsApp ── */}
+      <div className="page-content space-y-5">
         <WhatsAppReadiness status={waStatus} error={waError} />
 
+        {/* Unified 4-metric Status Strip */}
+        <div className="f2-metric-strip grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+          {hasDataUnavailable ? (
+            [
+              { label: "Total Pelanggan", color: "#0f5499", bg: "#ebf3fa", icon: Users },
+              { label: "Belum Dikirim", color: "#8a4b00", bg: "#fff6e5", icon: Clock },
+              { label: "Sudah Terkirim", color: "#0e6027", bg: "#edf7ef", icon: CheckCircle2 },
+              { label: "Gagal Kirim", color: "#a4161a", bg: "#fdf1f1", icon: XCircle },
+            ].map(({ label, color, bg, icon }, i) => (
+              <div
+                key={label}
+                className={`f2-metric-cell ${i < 3 ? "border-b border-[#e9ecf0] xl:border-b-0 xl:border-r" : ""}`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.045em] text-[#525c6a]">{label}</span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dde1e7]" style={{ background: bg }}>
+                    {createElement(icon, { size: 14, color, "aria-hidden": true })}
+                  </span>
+                </div>
+                <div className="mt-2 text-[22px] font-bold" style={{ color }}>—</div>
+              </div>
+            ))
+          ) : (
+            <>
+              <SummaryCard
+                title="Total Pelanggan"
+                rawValue={totalPelanggan}
+                accent="#0f5499"
+                softBg="#ebf3fa"
+                icon={Users}
+                className="border-b border-[#e9ecf0] sm:border-r xl:border-b-0"
+              />
+              <SummaryCard
+                title="Belum Dikirim"
+                rawValue={belumDikirim}
+                accent="#8a4b00"
+                softBg="#fff6e5"
+                icon={Clock}
+                className="border-b border-[#e9ecf0] xl:border-b-0 xl:border-r"
+              />
+              <SummaryCard
+                title="Sudah Terkirim"
+                rawValue={sudahDikirim}
+                accent="#0e6027"
+                softBg="#edf7ef"
+                icon={CheckCircle2}
+                className="border-b border-[#e9ecf0] sm:border-b-0 sm:border-r"
+              />
+              <SummaryCard
+                title="Gagal Kirim"
+                rawValue={gagalKirim}
+                accent="#a4161a"
+                softBg="#fdf1f1"
+                icon={XCircle}
+              />
+            </>
+          )}
+        </div>
+
         {dataError && (
-          <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <span>Ringkasan pelanggan belum dapat dimuat: {dataError}</span>
-            <button type="button" onClick={fetchPelanggan} className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">Coba Lagi</button>
-          </div>
+          <MessageBar
+            tone="danger"
+            actions={
+              <button type="button" onClick={fetchPelanggan} className="f2-btn f2-btn-secondary f2-btn-sm">
+                Coba Lagi
+              </button>
+            }
+          >
+            Ringkasan pelanggan belum dapat dimuat: {dataError}
+          </MessageBar>
         )}
 
-        {/* ── Progress Panel ── */}
-        <ProgressPanel data={progressData} onSelesai={handleSelesai} onStop={handleStop} stopping={stopping} />
+        <ProgressPanel
+          data={progressData}
+          onSelesai={handleSelesai}
+          onStop={handleStop}
+          stopping={stopping}
+        />
 
-        {/* ── Tombol Kirim ── */}
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mb-6 opacity-0 animate-[masuk-pudar_0.4s_ease_0.2s_forwards]">
-          <div className="p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-400 rounded-xl flex items-center justify-center shadow-md">
-                <Send size={18} className="text-white" />
-              </div>
+        {/* 2-Column Dispatch Console */}
+        <section className="f2-panel overflow-hidden" aria-labelledby="dispatch-title">
+          <div className="f2-panel-header">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#b8d2ec] bg-[#ebf3fa] text-[#0f5499]">
+                <Send size={14} aria-hidden="true" />
+              </span>
               <div>
-                <h2 className="font-judul text-[15px] font-bold text-slate-900">
-                  Mulai Pengiriman
+                <h2 id="dispatch-title" className="text-[14px] font-bold text-[#1b2028]">
+                  Mulai Pengiriman Himbauan
                 </h2>
-                <p className="text-[12px] text-slate-400 mt-0.5">
-                  Kirim notifikasi ke semua pelanggan yang memiliki tunggakan dan
-                  belum menerima pesan
+                <p className="text-[12px] text-[#525c6a]">
+                  Kirim notifikasi ke pelanggan bertunggakan yang memiliki nomor HP dan belum menerima pesan.
                 </p>
               </div>
             </div>
+          </div>
 
-            {/* Info Box */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4">
-              <div className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3">
-                <div>
-                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide mb-1">
-                    Target Kirim
-                  </div>
-                  <div className="font-judul text-[16px] font-bold text-slate-800">
-                    {dataError && !pelanggan ? "Data belum tersedia" : `${belumDikirim} pelanggan`}
-                  </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Left: Specification Estimates Table */}
+            <div className="border-b border-[#dde1e7] p-5 lg:col-span-7 lg:border-b-0 lg:border-r">
+              <h3 className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-[#525c6a] mb-3">
+                Parameter &amp; Estimasi Antrean
+              </h3>
+              <dl className="divide-y divide-[#e9ecf0] rounded-[6px] border border-[#dde1e7] bg-[#f7f8fa]">
+                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                  <dt className="text-[13px] font-medium text-[#374151]">Target Kirim</dt>
+                  <dd className="text-[14px] font-bold text-[#1b2028] tabular-nums">
+                    {hasDataUnavailable ? "Data belum tersedia" : `${belumDikirim.toLocaleString("id-ID")} pelanggan`}
+                  </dd>
                 </div>
-                <div>
-                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide mb-1">
-                    Estimasi Batch
-                  </div>
-                  <div className="font-judul text-[16px] font-bold text-slate-800">
-                    {Math.ceil(belumDikirim / 50)} batch
-                  </div>
+                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                  <dt className="text-[13px] font-medium text-[#374151]">Ukuran Batch</dt>
+                  <dd className="text-[13px] font-semibold text-[#374151] tabular-nums">
+                    50 pesan / batch
+                  </dd>
                 </div>
-                <div>
-                  <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide mb-1">
-                    Estimasi Waktu
-                  </div>
-                  <div className="font-judul text-[16px] font-bold text-slate-800">
-                    {(() => {
-                      const totalBatch = Math.ceil(belumDikirim / 50);
-                      const menitKirim = Math.ceil(belumDikirim * 6 / 60);
-                      const menitJeda = totalBatch > 1 ? (totalBatch - 1) * 5 : 0;
-                      return `~${menitKirim + menitJeda} menit`;
-                    })()}
-                  </div>
+                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                  <dt className="text-[13px] font-medium text-[#374151]">Estimasi Batch</dt>
+                  <dd className="text-[14px] font-bold text-[#1b2028] tabular-nums">
+                    {hasDataUnavailable ? "—" : `${totalBatch} batch`}
+                  </dd>
                 </div>
-              </div>
+                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                  <dt className="text-[13px] font-medium text-[#374151]">Estimasi Waktu</dt>
+                  <dd className="text-[14px] font-bold text-[#1b2028] tabular-nums">
+                    {hasDataUnavailable ? "—" : `~${menitKirim + menitJeda} menit`}
+                  </dd>
+                </div>
+              </dl>
             </div>
 
-            {/* Error Message */}
-            {error && (
-              <div className="flex items-center gap-2.5 mb-4 p-3.5 rounded-xl text-sm bg-red-50 border border-red-200 text-red-700">
-                <XCircle size={16} className="text-red-500 flex-shrink-0" />
-                <span>{error}</span>
+            {/* Right: Operational Checklist & Primary Trigger */}
+            <div className="flex flex-col justify-between gap-4 p-5 lg:col-span-5 bg-white">
+              <div className="space-y-2.5">
+                <h3 className="text-[11.5px] font-bold uppercase tracking-[0.05em] text-[#525c6a]">
+                  Kesiapan Operasional
+                </h3>
+                <ul className="space-y-2 text-[12.5px] text-[#374151]">
+                  <li className="flex items-start gap-2">
+                    <ShieldCheck
+                      size={15}
+                      className={`mt-0.5 shrink-0 ${isWaReady ? "text-[#0e6027]" : "text-[#8a4b00]"}`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {isWaReady
+                        ? "Sesi WhatsApp Gateway terhubung dan siap mengirim."
+                        : "WhatsApp Gateway belum siap. Hubungkan terlebih dahulu."}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Clock size={15} className="mt-0.5 shrink-0 text-[#525c6a]" aria-hidden="true" />
+                    <span>Jeda otomatis 4–8 detik antar pesan dan 5 menit antar batch.</span>
+                  </li>
+                </ul>
               </div>
-            )}
 
-            {/* Tombol Kirim */}
-            <button
-              onClick={handleKirim}
-              disabled={isSedangKirim || sending || belumDikirim === 0 || !isWaReady || Boolean(dataError && !pelanggan)}
-              className={`w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-[14px] font-bold transition-all duration-200 ${
-                isSedangKirim || sending
-                  ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-                  : !isWaReady
-                  ? "bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
-                  : belumDikirim === 0
-                  ? "bg-green-50 text-green-600 cursor-default border border-green-200"
-                  : "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-blue-600 active:scale-[0.99]"
-              }`}
-            >
-              {isSedangKirim || sending ? (
-                <>
-                  <Loader2 size={18} className="animate-spin" />
-                  Pengiriman Sedang Berlangsung...
-                </>
-              ) : !isWaReady ? (
-                <>
-                  <Smartphone size={18} />
-                  Hubungkan WhatsApp Terlebih Dahulu
-                </>
-              ) : belumDikirim === 0 ? (
-                <>
-                  <CheckCircle2 size={18} />
-                  Semua Pesan Sudah Terkirim
-                </>
-              ) : (
-                <>
-                  <Send size={18} />
-                  Mulai Kirim {belumDikirim} Pesan WhatsApp
-                </>
-              )}
-            </button>
+              <div className="space-y-3">
+                {error && (
+                  <MessageBar tone="danger" onDismiss={() => setError(null)}>
+                    {error}
+                  </MessageBar>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleKirim}
+                  disabled={isSedangKirim || sending || belumDikirim === 0 || !isWaReady || hasDataUnavailable}
+                  className={`w-full f2-btn min-h-[42px] text-[13.5px] ${
+                    isSedangKirim || sending || !isWaReady || hasDataUnavailable
+                      ? "f2-btn-secondary"
+                      : belumDikirim === 0
+                        ? "border border-[#a7dfb2] bg-[#edf7ef] text-[#0e6027] !opacity-100 cursor-default"
+                        : "f2-btn-primary"
+                  }`}
+                >
+                  {isSedangKirim || sending ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                      Pengiriman Sedang Berlangsung...
+                    </>
+                  ) : !isWaReady ? (
+                    <>
+                      <Smartphone size={16} aria-hidden="true" />
+                      Hubungkan WhatsApp Terlebih Dahulu
+                    </>
+                  ) : belumDikirim === 0 ? (
+                    <>
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                      Semua Pesan Sudah Terkirim
+                    </>
+                  ) : (
+                    <>
+                      <Send size={16} aria-hidden="true" />
+                      Mulai Kirim {belumDikirim.toLocaleString("id-ID")} Pesan WhatsApp
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* ── Modal Konfirmasi ── */}
       {showKonfirmasi && (
         <KonfirmasiModal
           total={belumDikirim}

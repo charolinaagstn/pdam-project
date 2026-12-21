@@ -33,17 +33,17 @@ export default function AdminMiddleware() {
   // Tunggu Clerk selesai memuat sesi dan data user sebelum menentukan akses
   if (!isAuthLoaded || (isSignedIn && !isUserLoaded)) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50 font-utama px-4">
-        <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shadow-sm">
-          <Loader2 size={22} className="text-blue-600 animate-spin" />
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#f0f2f5] px-4">
+        <div className="f2-panel flex flex-col items-center gap-3 px-8 py-6">
+          <div className="w-10 h-10 rounded-[6px] bg-[#ebf3fa] border border-[#b8d2ec] flex items-center justify-center">
+            <Loader2 size={20} className="text-[#0f5499] animate-spin" aria-hidden="true" />
+          </div>
+          <div className="flex items-center gap-1.5 text-[13.5px] font-semibold text-[#1b2028]">
+            <ShieldCheck size={16} className="text-[#0f5499]" aria-hidden="true" />
+            Memverifikasi sesi admin...
+          </div>
+          <p className="text-[12px] text-[#525c6a]">Mohon tunggu sebentar</p>
         </div>
-        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-          <ShieldCheck size={16} className="text-blue-600" />
-          Memverifikasi sesi admin...
-        </div>
-        <p className="text-xs text-slate-400">
-          Mohon tunggu sebentar
-        </p>
       </div>
     );
   }

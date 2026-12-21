@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design System Preview — PDAM Tirta Musi (Fluent 2)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-utama);
+      background: var(--f2-canvas);
+      color: var(--f2-ink-1);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 64px; }
+    .hero {
+      background: var(--f2-brand-deep);
+      color: #fff;
+      border-radius: var(--f2-radius-surface);
+      padding: 24px 28px;
+      border-left: 4px solid var(--f2-gold);
+      margin-bottom: 24px;
+      box-shadow: var(--f2-shadow-4);
+    }
+    .hero small { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; color: #c7d9ec; font-weight: 700; }
+    .hero h1 { margin: 6px 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .hero p { margin: 0; font-size: 13.5px; color: #dde8f3; max-width: 760px; }
+    section { margin-bottom: 24px; }
+    h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--f2-ink-3); margin: 0 0 10px; font-weight: 700; }
+    .panel {
+      background: var(--f2-surface);
+      border: 1px solid var(--f2-border);
+      border-bottom-color: var(--f2-border-bottom);
+      border-radius: var(--f2-radius-surface);
+      box-shadow: var(--f2-shadow-2);
+      padding: 18px 20px;
+    }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .swatch { border: 1px solid var(--f2-border); border-radius: var(--f2-radius-item); overflow: hidden; background: #fff; }
+    .swatch-box { height: 52px; }
+    .swatch-info { padding: 8px 10px; font-size: 12px; }
+    .swatch-info code { font-family: var(--font-mono); font-size: 11px; color: var(--f2-ink-3); display: block; }
+    .metric-strip { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border: 1px solid var(--f2-border); border-bottom-color: var(--f2-border-bottom); border-radius: var(--f2-radius-surface); box-shadow: var(--f2-shadow-2); overflow: hidden; }
+    .metric { padding: 14px 18px; border-right: 1px solid var(--f2-border-subtle); }
+    .metric:last-child { border-right: 0; }
+    .metric label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--f2-ink-3); }
+    .metric strong { display: block; font-size: 22px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 600; min-height: 34px; padding: 0 14px;
+      border-radius: var(--f2-radius-control); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid transparent; transition: all var(--f2-duration-fast) var(--f2-ease);
+    }
+    .btn-primary { background: var(--f2-brand); color: #fff; border-color: var(--f2-brand); }
+    .btn-primary:hover { background: var(--f2-brand-hover); }
+    .btn-secondary { background: #fff; color: var(--f2-ink-1); border-color: var(--f2-border-control); border-bottom-color: #6b7688; }
+    .btn-soft { background: var(--f2-brand-soft); color: var(--f2-brand); border-color: var(--f2-brand-border); }
+    .btn-danger { background: var(--f2-danger-fill); color: #fff; }
+    .input {
+      font-family: inherit; font-size: 13px; min-height: 34px; padding: 0 10px; min-width: 240px;
+      border: 1px solid var(--f2-border-control); border-bottom-color: var(--f2-ink-3);
+      border-radius: var(--f2-radius-control); background: #fff; color: var(--f2-ink-1);
+    }
+    .input:focus { outline: 2px solid rgba(15, 84, 153, 0.25); outline-offset: 0; border-bottom: 2px solid var(--f2-brand); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: var(--f2-radius-control); border: 1px solid;
+    }
+    .msg {
+      padding: 10px 14px; border-radius: var(--f2-radius-control); border: 1px solid;
+      border-left-width: 3px; font-size: 13px; margin-top: 8px;
+    }
+    .pivots { display: flex; gap: 22px; border-bottom: 1px solid var(--f2-border); margin-bottom: 14px; }
+    .pivot { padding: 10px 2px; font-size: 13.5px; font-weight: 600; color: var(--f2-ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .pivot.active { color: var(--f2-brand); border-bottom-color: var(--f2-brand); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--f2-surface-subtle); text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--f2-ink-3); padding: 9px 12px; border-bottom: 1px solid var(--f2-border); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--f2-border-subtle); font-variant-numeric: tabular-nums; }
+    tr:hover td { background: var(--f2-surface-hover); }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+    @media (max-width: 760px) { .metric-strip { grid-template-columns: repeat(2, 1fr); } .metric { border-bottom: 1px solid var(--f2-border-subtle); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <small>Perumda Tirta Musi · Unit Pelayanan KM IV · Design System Specimen v2.0</small>
+      <h1>Fluent 2 × Data-Dense Dashboard × Inclusive Design</h1>
+      <p>Referensi visual kanonik dari katalog aktif <strong>ui-ux-pro-max</strong>. Tipografi <strong>Public Sans</strong> + <strong>IBM Plex Mono</strong>, lapisan netral Mica, kontrol bersudut 4px, indikator fokus bawah, Pivot Tabs, MessageBar semantik, dan DataGrid padat yang kontras tinggi.</p>
+    </div>
+
+    <section>
+      <h2>Palet Warna Utama</h2>
+      <div class="panel swatches">
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-brand)"></div><div class="swatch-info"><strong>Brand Cobalt</strong><code>#0F5499 · 7.54:1</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-brand-deep)"></div><div class="swatch-info"><strong>Brand Deep</strong><code>#0A3563 · Auth</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-gold)"></div><div class="swatch-info"><strong>Ampera Gold Trim</strong><code>#D4B12A · Accent</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-canvas);border-bottom:1px solid var(--f2-border)"></div><div class="swatch-info"><strong>Mica Canvas</strong><code>#F0F2F5 · Layer 0</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-shell);border-bottom:1px solid var(--f2-border)"></div><div class="swatch-info"><strong>Shell Rail</strong><code>#F6F7F9</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-ink-1)"></div><div class="swatch-info"><strong>Primary Ink</strong><code>#1B2028 · 16.2:1</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-success-fill)"></div><div class="swatch-info"><strong>Success</strong><code>#0E6027 / #EDF7EF</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-warning-fill)"></div><div class="swatch-info"><strong>Warning</strong><code>#8A4B00 / #FFF6E5</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-danger-fill)"></div><div class="swatch-info"><strong>Danger</strong><code>#A4161A / #FDF1F1</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:var(--f2-violet-fill)"></div><div class="swatch-info"><strong>Violet / Clarify</strong><code>#4E2A84 / #F4EFFA</code></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Unified Hairline Metric Strip</h2>
+      <div class="metric-strip">
+        <div class="metric"><label>Total Pelanggan Aktif</label><strong style="color:var(--f2-brand)">128</strong></div>
+        <div class="metric"><label>Pelanggan Hari Ini</label><strong>14</strong></div>
+        <div class="metric"><label>Total Tunggakan Aktif</label><strong style="color:var(--f2-danger)">Rp 48.250.000</strong></div>
+        <div class="metric"><label>Rata-rata Tunggakan</label><strong>Rp 376.953</strong></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Kontrol, Badge Semantik, dan MessageBar</h2>
+      <div class="panel">
+        <div class="row" style="margin-bottom:14px">
+          <button class="btn btn-primary">Mulai Pengiriman</button>
+          <button class="btn btn-secondary">Muat Ulang</button>
+          <button class="btn btn-soft">Detail &amp; Tindak Lanjut</button>
+          <button class="btn btn-danger">Hapus Semua</button>
+          <input class="input" placeholder="Cari no. pelanggan atau nama..." />
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <span class="badge" style="color:var(--f2-success);background:var(--f2-success-bg);border-color:var(--f2-success-border)">● Berhasil</span>
+          <span class="badge" style="color:var(--f2-danger);background:var(--f2-danger-bg);border-color:var(--f2-danger-border)">● Gagal</span>
+          <span class="badge" style="color:var(--f2-warning);background:var(--f2-warning-bg);border-color:var(--f2-warning-border)">● Belum Diverifikasi</span>
+          <span class="badge" style="color:var(--f2-escalated);background:var(--f2-escalated-bg);border-color:var(--f2-escalated-border)">● SP 3</span>
+          <span class="badge" style="color:var(--f2-info);background:var(--f2-info-bg);border-color:var(--f2-info-border)">● Dalam Pemantauan</span>
+          <span class="badge" style="color:var(--f2-violet);background:var(--f2-violet-bg);border-color:var(--f2-violet-border)">● Perlu Klarifikasi</span>
+        </div>
+        <div class="msg" style="color:var(--f2-warning);background:var(--f2-warning-bg);border-color:var(--f2-warning-border);border-left-color:var(--f2-warning-fill)">
+          <strong>Peringatan SOP:</strong> Ambang bulan hanya berfungsi sebagai penanda kandidat pemantauan. Seluruh surat peringatan &amp; verifikasi diputuskan manual oleh Admin.
+        </div>
+        <div class="msg" style="color:var(--f2-success);background:var(--f2-success-bg);border-color:var(--f2-success-border);border-left-color:var(--f2-success-fill)">
+          <strong>WhatsApp Gateway Terhubung:</strong> Sesi perangkat aktif dan siap digunakan untuk pengiriman himbauan.
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Pivot Tabs &amp; DataGrid</h2>
+      <div class="panel" style="padding:0;overflow:hidden">
+        <div class="pivots" style="padding:0 18px;margin-bottom:0">
+          <div class="pivot active">Pelanggan Hari Ini</div>
+          <div class="pivot">Prioritas Tunggakan</div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>No</th><th>No. Pelanggan</th><th>Nama</th><th>Bulan</th><th>Total Tunggakan</th><th>Status WA</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td class="mono">0412008812</td><td><strong>Budi Santoso (Contoh)</strong></td><td>3 bulan</td><td class="mono">Rp 1.480.000</td><td><span class="badge" style="color:var(--f2-success);background:var(--f2-success-bg);border-color:var(--f2-success-border)">● Berhasil</span></td></tr>
+            <tr><td>2</td><td class="mono">0412009145</td><td><strong>Siti Aminah (Contoh)</strong></td><td>2 bulan</td><td class="mono">Rp 620.000</td><td><span class="badge" style="color:var(--f2-danger);background:var(--f2-danger-bg);border-color:var(--f2-danger-border)">● Gagal</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
