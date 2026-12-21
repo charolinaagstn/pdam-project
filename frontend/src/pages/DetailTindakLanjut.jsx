@@ -7,7 +7,6 @@ import {
   verifikasiPembayaranTindakLanjut,
   downloadBlobFromApi,
 } from "../services/api";
-import Header from "../components/Header";
 import {
   ArrowLeft,
   FileText,
@@ -93,9 +92,9 @@ function getTodayIso() {
 function ConfirmModal({ title, message, confirmLabel, loading, onConfirm, onCancel }) {
   return (
     <div className="fixed inset-0 z-[220] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-[masuk-pudar_0.2s_ease]">
+      <div role="dialog" aria-modal="true" aria-labelledby="confirm-action-title" onKeyDown={(event) => event.key === "Escape" && !loading && onCancel()} className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto animate-[masuk-pudar_0.2s_ease]">
         <div className="p-6">
-          <h3 className="font-judul text-[16px] font-bold text-slate-900 mb-2">{title}</h3>
+          <h3 id="confirm-action-title" className="font-judul text-[16px] font-bold text-slate-900 mb-2">{title}</h3>
           <p className="text-[13px] text-slate-600 leading-relaxed">{message}</p>
         </div>
         <div className="flex items-center justify-end gap-2.5 px-6 py-4 bg-slate-50 border-t border-slate-200">
@@ -167,9 +166,9 @@ function UpdatePelaksanaanModal({ dokumen, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-[210] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-[masuk-pudar_0.2s_ease]">
+      <div role="dialog" aria-modal="true" aria-labelledby="update-document-title" onKeyDown={(event) => event.key === "Escape" && !saving && onClose()} className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto animate-[masuk-pudar_0.2s_ease]">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-          <h3 className="font-judul text-[15px] font-bold text-slate-900">
+          <h3 id="update-document-title" className="font-judul text-[15px] font-bold text-slate-900">
             Perbarui Status Pelaksanaan ({dokumen.nomor_surat})
           </h3>
           <button
@@ -518,8 +517,7 @@ export default function DetailTindakLanjut() {
   if (loading) {
     return (
       <>
-        <Header />
-        <div className="min-h-[calc(100vh-80px)] flex flex-col items-center justify-center gap-3">
+        <div className="page-content min-h-[calc(100vh-80px)] flex flex-col items-center justify-center gap-3">
           <Loader2 size={28} className="text-blue-600 animate-spin" />
           <p className="text-sm text-slate-400">Memuat detail tindak lanjut...</p>
         </div>
@@ -530,8 +528,7 @@ export default function DetailTindakLanjut() {
   if (error || !detail?.item) {
     return (
       <>
-        <Header />
-        <div className="px-4 sm:px-8 py-8">
+        <div className="page-content py-8">
           <div className="bg-white border border-red-200 rounded-2xl p-6 text-center space-y-3">
             <AlertCircle size={28} className="text-red-500 mx-auto" />
             <p className="text-sm font-semibold text-red-700">{error || "Data tidak ditemukan."}</p>
@@ -540,7 +537,7 @@ export default function DetailTindakLanjut() {
               onClick={() => navigate("/tindak-lanjut")}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700"
             >
-              <ArrowLeft size={14} /> Kembali ke Status Tindak Lanjut
+              <ArrowLeft size={14} /> Kembali ke Tindak Lanjut Pelanggan
             </button>
           </div>
         </div>
@@ -556,9 +553,7 @@ export default function DetailTindakLanjut() {
 
   return (
     <>
-      <Header />
-
-      <div className="px-4 sm:px-8 py-5 sm:py-7 pb-16 space-y-5">
+      <div className="page-content space-y-5">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <button
             type="button"
@@ -566,7 +561,7 @@ export default function DetailTindakLanjut() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[12.5px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 shadow-xs"
           >
             <ArrowLeft size={14} />
-            Kembali ke Status Tindak Lanjut
+            Kembali ke Tindak Lanjut Pelanggan
           </button>
 
           <div className="text-[12px] text-slate-500">
@@ -591,9 +586,9 @@ export default function DetailTindakLanjut() {
                   </span>
                 )}
               </div>
-              <h1 className="font-judul text-[20px] font-bold text-slate-900 mt-0.5">
+              <h2 className="font-judul text-[20px] font-bold text-slate-900 mt-0.5">
                 {item.nama}
-              </h1>
+              </h2>
               <p className="text-[13px] text-slate-500 mt-0.5">{item.alamat || "-"}</p>
             </div>
 
@@ -638,7 +633,7 @@ export default function DetailTindakLanjut() {
               </div>
               <div className="text-[13px] text-slate-700 mt-0.5">
                 {formatTanggalWaktu(item.tanggal_himbauan)}
-                {item.hari_setelah_himbauan !== null && (
+                {item.hari_setelah_himbauan !== null && item.hari_setelah_himbauan !== undefined && (
                   <span className="text-slate-400"> ({item.hari_setelah_himbauan} hari lalu)</span>
                 )}
               </div>
@@ -671,7 +666,7 @@ export default function DetailTindakLanjut() {
 
         {/* Tab Navigasi Aksi */}
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-          <div className="flex border-b border-slate-200 overflow-x-auto bg-slate-50/70">
+          <div role="tablist" aria-label="Bagian tindak lanjut" className="flex border-b border-slate-200 overflow-x-auto bg-slate-50/70">
             {[
               { id: "sp", label: `Surat Peringatan (${spDocs.length})`, icon: FileText },
               {
@@ -696,7 +691,23 @@ export default function DetailTindakLanjut() {
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  id={`tab-${tab.id}`}
+                  aria-controls="panel-detail-tindak-lanjut"
+                  aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+                    event.preventDefault();
+                    const ids = ["sp", "pemutusan", "pembayaran", "timeline"];
+                    const currentIndex = ids.indexOf(tab.id);
+                    const nextIndex = event.key === "ArrowRight"
+                      ? (currentIndex + 1) % ids.length
+                      : (currentIndex - 1 + ids.length) % ids.length;
+                    setActiveTab(ids[nextIndex]);
+                    document.getElementById(`tab-${ids[nextIndex]}`)?.focus();
+                  }}
                   className={`flex items-center gap-2 px-5 py-3.5 text-[13px] font-semibold whitespace-nowrap border-b-2 transition-colors ${
                     active
                       ? "border-blue-600 text-blue-600 bg-white"
@@ -710,7 +721,7 @@ export default function DetailTindakLanjut() {
             })}
           </div>
 
-          <div className="p-6">
+          <div id="panel-detail-tindak-lanjut" role="tabpanel" aria-labelledby={`tab-${activeTab}`} className="p-4 sm:p-6">
             {/* TAB 1: SURAT PERINGATAN */}
             {activeTab === "sp" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -725,7 +736,7 @@ export default function DetailTindakLanjut() {
                     Penerbitan surat dicatat secara manual setelah pemeriksaan Admin (tidak otomatis berdasarkan tanggal).
                   </p>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[12px] font-semibold text-slate-700 mb-1">
                         Jenis Surat *
@@ -755,7 +766,7 @@ export default function DetailTindakLanjut() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[12px] font-semibold text-slate-700 mb-1">
                         Tgl Penerbitan *
@@ -912,7 +923,7 @@ export default function DetailTindakLanjut() {
                     </select>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[12px] font-semibold text-slate-700 mb-1">
                         {baForm.kategori_dokumen === "berita_acara"
@@ -952,7 +963,7 @@ export default function DetailTindakLanjut() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[12px] font-semibold text-slate-700 mb-1">
                         Tgl Surat / BA *
@@ -982,7 +993,7 @@ export default function DetailTindakLanjut() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[12px] font-semibold text-slate-700 mb-1">
                         Nama Petugas
@@ -1184,7 +1195,7 @@ export default function DetailTindakLanjut() {
                     </select>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[12px] font-semibold text-slate-700 mb-1">
                         Tanggal Pemeriksaan *

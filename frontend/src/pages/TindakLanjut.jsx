@@ -6,7 +6,6 @@ import {
   updateKonfigurasiTindakLanjut,
   eksporLaporanExcel,
 } from "../services/api";
-import Header from "../components/Header";
 import {
   ClipboardCheck,
   Search,
@@ -616,7 +615,6 @@ export default function TindakLanjut() {
       if (res.pagination) setPagination(res.pagination);
     } catch (err) {
       setError(err.message || "Gagal memuat data status tindak lanjut.");
-      setRows([]);
     } finally {
       setLoading(false);
     }
@@ -663,9 +661,7 @@ export default function TindakLanjut() {
 
   return (
     <>
-      <Header />
-
-      <div className="px-4 sm:px-8 py-5 sm:py-7 pb-16 min-h-[calc(100vh-65px)] space-y-5">
+      <div className="page-content min-h-[calc(100vh-65px)] space-y-5">
         {/* Banner Informasi Aturan Konfigurasi */}
         <div
           className={`rounded-2xl border px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap ${
@@ -757,21 +753,7 @@ export default function TindakLanjut() {
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
           {/* Header Card */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                <ClipboardCheck size={18} className="text-blue-600" />
-              </div>
-              <div>
-                <h1 className="font-judul text-[15px] font-bold text-slate-900">
-                  Status Tindak Lanjut Himbauan
-                </h1>
-                <p className="text-[11.5px] text-slate-400 mt-0.5">
-                  Pemantauan pelanggan pasca-himbauan WhatsApp, penerbitan SP, pemutusan sementara, dan verifikasi pembayaran
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap ml-auto">
               <button
                 type="button"
                 onClick={() => setShowEksporModal(true)}
@@ -878,7 +860,7 @@ export default function TindakLanjut() {
                 </select>
               </div>
 
-              <div className="lg:col-span-3 grid grid-cols-2 gap-2">
+              <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">
                     Himbauan Mulai
@@ -941,7 +923,36 @@ export default function TindakLanjut() {
           )}
 
           {/* Tabel */}
-          <div className="overflow-x-auto w-full">
+          {!loading && rows.length > 0 && (
+            <div className="space-y-3 p-3 sm:hidden">
+              {rows.map((item, idx) => (
+                <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="break-words text-sm font-semibold text-slate-900">{item.nama || "-"}</h3>
+                      <p className="mt-0.5 break-words text-xs text-slate-500">{item.alamat || "-"}</p>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold text-slate-500">{(currentPage - 1) * currentLimit + idx + 1}</span>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-xs">
+                    <div><dt className="text-slate-400">No. Pelanggan</dt><dd className="mt-0.5 break-all font-mono text-slate-700">{item.no_pelanggan || "-"}{Number(item.episode_ke || 1) > 1 ? ` · Episode ${item.episode_ke}` : ""}</dd></div>
+                    <div><dt className="text-slate-400">No. WhatsApp</dt><dd className="mt-0.5 break-all font-mono text-slate-700">{item.hp || "-"}</dd></div>
+                    <div><dt className="text-slate-400">Tunggakan</dt><dd className="mt-0.5 text-slate-700">{item.bulan_tunggakan ?? "-"} bln · {item.total_tunggakan == null ? "-" : `Rp ${Number(item.total_tunggakan).toLocaleString("id-ID")}`}</dd></div>
+                    <div><dt className="text-slate-400">Tgl Himbauan</dt><dd className="mt-0.5 text-slate-700">{formatTanggalSingkat(item.tanggal_himbauan)}{item.hari_setelah_himbauan !== null && item.hari_setelah_himbauan !== undefined ? ` · ${item.hari_setelah_himbauan} hari lalu` : ""}</dd></div>
+                    <div><dt className="text-slate-400">Hasil WA</dt><dd className="mt-0.5 text-slate-700">{item.hasil_pengiriman === "berhasil" ? "Berhasil (Server WA)" : item.hasil_pengiriman === "gagal" ? "Gagal — Belum Tersampaikan" : "Belum Dikirim"}</dd></div>
+                    <div><dt className="text-slate-400">Kandidat</dt><dd className="mt-0.5 text-slate-700">{item.klasifikasi_kandidat?.label || "-"}</dd></div>
+                    <div><dt className="text-slate-400">Status Pembayaran</dt><dd className="mt-0.5 text-slate-700">{LABEL_PEMBAYARAN[item.status_pembayaran] || "Belum Diverifikasi"}</dd></div>
+                    <div><dt className="text-slate-400">Tindak Lanjut Terakhir</dt><dd className="mt-0.5 text-slate-700">{LABEL_TINDAK_LANJUT[item.status_tindak_lanjut] || item.status_tindak_lanjut || "-"}<span className="block text-slate-500">{formatTanggalSingkat(item.tanggal_tindakan_terakhir)}</span></dd></div>
+                  </dl>
+                  <button type="button" onClick={() => navigate(`/tindak-lanjut/${item.id}`)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700"><Eye size={14} />Detail &amp; Tindak Lanjut</button>
+                </article>
+              ))}
+            </div>
+          )}
+          {!loading && rows.length === 0 && <div className="p-8 text-center text-sm text-slate-500 sm:hidden">{error ? "Data belum dapat dimuat. Gunakan tombol Coba Lagi." : hasActiveFilter ? "Tidak ada data tindak lanjut yang sesuai filter" : "Belum ada pelanggan dalam pemantauan tindak lanjut"}</div>}
+          {loading && <div className="p-8 text-center text-sm text-slate-500 sm:hidden">Memuat status tindak lanjut...</div>}
+
+          <div className="hidden overflow-x-auto w-full sm:block">
             <table className="w-full border-collapse" style={{ minWidth: "1280px" }}>
               <thead>
                 <tr className="bg-slate-50">
@@ -1047,7 +1058,7 @@ export default function TindakLanjut() {
                         <div className="text-[12px] text-slate-600">
                           {formatTanggalSingkat(item.tanggal_himbauan)}
                         </div>
-                        {item.hari_setelah_himbauan !== null && (
+                        {item.hari_setelah_himbauan !== null && item.hari_setelah_himbauan !== undefined && (
                           <div className="text-[11px] text-slate-400">
                             {item.hari_setelah_himbauan} hari lalu
                           </div>

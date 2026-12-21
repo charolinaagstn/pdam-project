@@ -1,13 +1,12 @@
 import { useEffect, useState, useRef, useCallback } from "react";
+import { Link } from "react-router-dom";
 import {
   getPelanggan,
   kirimPesan,
   getProgress,
   stopPengiriman,
-  getWhatsAppStatus,
-  reconnectWhatsApp,
 } from "../services/api";
-import Header from "../components/Header";
+import { useWhatsAppStatus } from "../hooks/useWhatsAppStatus";
 import {
   Send,
   Users,
@@ -19,9 +18,6 @@ import {
   MessageSquare,
   X,
   StopCircle,
-  QrCode,
-  RefreshCw,
-  WifiOff,
   Smartphone,
 } from "lucide-react";
 
@@ -29,14 +25,14 @@ import {
 function KonfirmasiModal({ total, onConfirm, onCancel }) {
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-[masuk-pudar_0.2s_ease]">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden animate-[masuk-pudar_0.25s_ease]">
+      <div role="dialog" aria-modal="true" aria-labelledby="confirm-send-title" onKeyDown={(event) => event.key === "Escape" && onCancel()} className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 max-h-[calc(100dvh-2rem)] overflow-y-auto animate-[masuk-pudar_0.25s_ease]">
         {/* Header */}
         <div className="px-6 pt-6 pb-4">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center">
               <AlertTriangle size={20} className="text-amber-500" />
             </div>
-            <h3 className="font-judul text-[16px] font-bold text-slate-900">
+            <h3 id="confirm-send-title" className="font-judul text-[16px] font-bold text-slate-900">
               Konfirmasi Pengiriman
             </h3>
           </div>
@@ -234,136 +230,40 @@ function ProgressPanel({ data, onSelesai, onStop, stopping }) {
 }
 
 // ── Panel Status Koneksi & QR WhatsApp ──
-function WhatsAppConnectionCard({ waStatus, waError, reconnecting, onReconnect }) {
-  const status = waStatus?.status || "initializing";
-  const message =
-    waError ||
-    waStatus?.message ||
-    "Menginisialisasi sesi WhatsApp...";
-  const showQr = status === "qr" && Boolean(waStatus?.qrSvg);
-
-  const badgeMap = {
-    initializing: {
-      label: "Inisialisasi",
-      badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
-      boxClass: "bg-slate-50 border-slate-200 text-slate-600",
-      icon: <Loader2 size={16} className="text-blue-500 animate-spin flex-shrink-0" />,
-    },
-    qr: {
-      label: "Menunggu Scan QR",
-      badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
-      boxClass: "bg-amber-50/70 border-amber-200 text-amber-800",
-      icon: <QrCode size={16} className="text-amber-600 flex-shrink-0" />,
-    },
-    authenticated: {
-      label: "Menyiapkan Sesi",
-      badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
-      boxClass: "bg-blue-50 border-blue-200 text-blue-700",
-      icon: <Loader2 size={16} className="text-blue-600 animate-spin flex-shrink-0" />,
-    },
-    ready: {
-      label: "Terhubung & Siap",
-      badgeClass: "bg-green-50 text-green-700 border-green-200",
-      boxClass: "bg-green-50 border-green-200 text-green-700",
-      icon: <CheckCircle2 size={16} className="text-green-600 flex-shrink-0" />,
-    },
-    auth_failure: {
-      label: "Autentikasi Gagal",
-      badgeClass: "bg-red-50 text-red-700 border-red-200",
-      boxClass: "bg-red-50 border-red-200 text-red-700",
-      icon: <XCircle size={16} className="text-red-500 flex-shrink-0" />,
-    },
-    disconnected: {
-      label: "Terputus",
-      badgeClass: "bg-red-50 text-red-700 border-red-200",
-      boxClass: "bg-red-50 border-red-200 text-red-700",
-      icon: <WifiOff size={16} className="text-red-500 flex-shrink-0" />,
-    },
-  };
-
-  const cfg = waError
-    ? badgeMap.disconnected
-    : badgeMap[status] || badgeMap.initializing;
-
-  const canReconnect =
-    Boolean(waError) || status === "disconnected" || status === "auth_failure";
+function WhatsAppReadiness({ status, error }) {
+  const ready = status?.status === "ready" && !error;
+  const label = error
+    ? "Status koneksi tidak tersedia"
+    : ready
+      ? "WhatsApp siap digunakan"
+      : status?.status === "qr"
+        ? "WhatsApp menunggu pemindaian QR"
+        : status?.status === "authenticated"
+          ? "WhatsApp sedang menyiapkan sesi"
+          : status?.status === "disconnected" || status?.status === "auth_failure"
+            ? "WhatsApp belum terhubung"
+            : "Memeriksa koneksi WhatsApp";
+  const message = error || status?.message || "Status koneksi sedang dimuat.";
+  const StatusIcon = ready ? CheckCircle2 : status?.status === "initializing" ? Loader2 : Smartphone;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mb-6 opacity-0 animate-[masuk-pudar_0.4s_ease_0.15s_forwards]">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 flex-wrap gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center">
-            <Smartphone size={17} className="text-blue-600" />
-          </div>
-          <div>
-            <h2 className="font-judul text-[14px] font-bold text-slate-900">
-              Status Koneksi WhatsApp Gateway
-            </h2>
-            <p className="text-[11.5px] text-slate-400 mt-0.5">
-              Autentikasi perangkat WhatsApp untuk pengiriman notifikasi
-            </p>
-          </div>
+    <div className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${ready ? "border-green-200 bg-green-50" : "border-amber-200 bg-amber-50"}`}>
+      <div className="flex min-w-0 items-center gap-2.5">
+        <StatusIcon size={16} className={`shrink-0 ${ready ? "text-green-700" : "text-amber-700"} ${status?.status === "initializing" ? "animate-spin" : ""}`} aria-hidden="true" />
+        <div className="min-w-0">
+          <div className={`text-sm font-semibold ${ready ? "text-green-800" : "text-amber-900"}`}>{label}</div>
+          <div className="mt-0.5 text-xs text-slate-600">{message}</div>
         </div>
-
-        <span
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold border ${cfg.badgeClass}`}
-        >
-          {cfg.label}
-        </span>
       </div>
-
-      <div className="p-6">
-        <div
-          className={`flex items-center justify-between gap-3 flex-wrap px-4 py-3 rounded-xl border text-[13px] font-medium ${cfg.boxClass}`}
-        >
-          <div className="flex items-center gap-2.5">
-            {cfg.icon}
-            <span>{message}</span>
-          </div>
-
-          {status === "ready" && (waStatus?.phoneNumber || waStatus?.pushname) && (
-            <span className="text-[12px] font-mono bg-white/80 px-2.5 py-1 rounded-lg border border-green-200 text-green-700">
-              {waStatus.pushname ? `${waStatus.pushname} (${waStatus.phoneNumber || "-"})` : waStatus.phoneNumber}
-            </span>
-          )}
-
-          {canReconnect && (
-            <button
-              type="button"
-              onClick={onReconnect}
-              disabled={reconnecting}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[12px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition-colors disabled:opacity-50"
-            >
-              <RefreshCw size={13} className={reconnecting ? "animate-spin" : ""} />
-              {reconnecting ? "Menghubungkan ulang..." : "Hubungkan Ulang"}
-            </button>
-          )}
-        </div>
-
-        {showQr && (
-          <div className="mt-5 flex flex-col items-center justify-center text-center">
-            <div className="max-w-full overflow-x-auto py-1">
-              <div className="bg-white p-2.5 rounded-2xl border border-slate-200 shadow-sm inline-flex items-center justify-center">
-                <img
-                  src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(waStatus.qrSvg)}`}
-                  alt="QR Code WhatsApp"
-                  className="w-[176px] min-w-[176px] h-[176px] sm:w-[190px] sm:min-w-[190px] sm:h-[190px] max-w-none block mx-auto select-none"
-                />
-              </div>
-            </div>
-            <p className="text-[12px] text-slate-500 mt-3 max-w-md">
-              Buka <span className="font-semibold text-slate-700">WhatsApp</span> di HP Anda →{" "}
-              <span className="font-semibold text-slate-700">Perangkat Tertaut</span> →{" "}
-              <span className="font-semibold text-slate-700">Tautkan Perangkat</span>, lalu pindai QR di atas.
-            </p>
-          </div>
-        )}
-      </div>
+      <Link
+        to="/koneksi-whatsapp"
+        className="inline-flex min-h-9 shrink-0 items-center rounded-lg border border-white bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+      >
+        {ready ? "Kelola Koneksi" : "Hubungkan WhatsApp"}
+      </Link>
     </div>
   );
 }
-
-// ── Halaman Utama Kirim ──
 function Kirim() {
   const [pelanggan, setPelanggan] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -372,19 +272,19 @@ function Kirim() {
   const [showKonfirmasi, setShowKonfirmasi] = useState(false);
   const [progressData, setProgressData] = useState(null);
   const [error, setError] = useState(null);
-  const [waStatus, setWaStatus] = useState(null);
-  const [waError, setWaError] = useState(null);
-  const [reconnecting, setReconnecting] = useState(false);
+  const [dataError, setDataError] = useState(null);
+  const { status: waStatus, error: waError } = useWhatsAppStatus();
   const intervalRef = useRef(null);
 
   // Fetch data pelanggan
   const fetchPelanggan = useCallback(async () => {
+    setDataError(null);
     try {
       const result = await getPelanggan();
       setPelanggan(result);
     } catch (err) {
       console.error("Gagal mengambil data:", err);
-      setPelanggan([]);
+      setDataError(err.message || "Gagal memuat data pelanggan.");
     } finally {
       setLoading(false);
     }
@@ -427,27 +327,10 @@ function Kirim() {
     }
   }, []);
 
-  const fetchWhatsAppStatus = useCallback(async () => {
-    try {
-      const result = await getWhatsAppStatus();
-      setWaStatus(result);
-      setWaError(null);
-    } catch (err) {
-      setWaError(err.message || "Gagal mengambil status koneksi WhatsApp.");
-    }
-  }, []);
-
   useEffect(() => {
     fetchPelanggan();
     fetchProgress();
-    fetchWhatsAppStatus();
-  }, [fetchPelanggan, fetchProgress, fetchWhatsAppStatus]);
-
-  useEffect(() => {
-    const pollMs = waStatus?.status === "ready" ? 5000 : 2500;
-    const waTimer = setInterval(fetchWhatsAppStatus, pollMs);
-    return () => clearInterval(waTimer);
-  }, [waStatus?.status, fetchWhatsAppStatus]);
+  }, [fetchPelanggan, fetchProgress]);
 
   useEffect(() => {
     if (sending) {
@@ -457,19 +340,6 @@ function Kirim() {
     }
     return () => stopPolling();
   }, [sending, startPolling, stopPolling]);
-
-  const handleReconnectWhatsApp = async () => {
-    setReconnecting(true);
-    setWaError(null);
-    try {
-      const result = await reconnectWhatsApp();
-      setWaStatus(result);
-    } catch (err) {
-      setWaError(err.message || "Gagal menghubungkan ulang WhatsApp.");
-    } finally {
-      setReconnecting(false);
-    }
-  };
 
   // Hitung statistik
   const totalPelanggan = pelanggan?.length || 0;
@@ -512,6 +382,7 @@ function Kirim() {
       await stopPengiriman();
     } catch (err) {
       console.error("Gagal menghentikan pengiriman:", err);
+      setError(err.message || "Gagal menghentikan pengiriman.");
       setStopping(false);
     }
   };
@@ -530,8 +401,7 @@ function Kirim() {
   if (loading) {
     return (
       <>
-        <Header />
-        <div className="min-h-[calc(100vh-80px)] flex flex-col items-center justify-center gap-4">
+        <div className="page-content min-h-[calc(100vh-80px)] flex flex-col items-center justify-center gap-4">
           <div className="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-blue-500 animate-spin" />
           <p className="text-sm text-slate-400">Memuat data...</p>
         </div>
@@ -541,20 +411,8 @@ function Kirim() {
 
   return (
     <>
-      <Header />
-
-      <div className="px-4 sm:px-8 py-5 sm:py-7 pb-16 min-h-[calc(100vh-65px)]">
+      <div className="page-content min-h-[calc(100vh-65px)]">
         {/* ── Judul Halaman ── */}
-        <div className="mb-6 opacity-0 animate-[masuk-pudar_0.4s_ease_forwards]">
-          <h1 className="font-judul text-[20px] font-bold text-slate-900">
-            Kirim Notifikasi WhatsApp
-          </h1>
-          <p className="text-[13px] text-slate-400 mt-1">
-            Kirim himbauan tagihan tunggakan air kepada pelanggan melalui
-            WhatsApp
-          </p>
-        </div>
-
         {/* ── Summary Cards ── */}
         <div className="grid grid-cols-4 gap-4 mb-6 max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1 opacity-0 animate-[masuk-pudar_0.4s_ease_0.1s_forwards]">
           {/* Total Pelanggan */}
@@ -568,7 +426,7 @@ function Kirim() {
               </span>
             </div>
             <div className="font-judul text-[22px] font-bold text-blue-600">
-              {totalPelanggan}
+              {dataError && !pelanggan ? "—" : totalPelanggan}
             </div>
           </div>
 
@@ -583,7 +441,7 @@ function Kirim() {
               </span>
             </div>
             <div className="font-judul text-[22px] font-bold text-amber-500">
-              {belumDikirim}
+              {dataError && !pelanggan ? "—" : belumDikirim}
             </div>
           </div>
 
@@ -598,7 +456,7 @@ function Kirim() {
               </span>
             </div>
             <div className="font-judul text-[22px] font-bold text-green-600">
-              {sudahDikirim}
+              {dataError && !pelanggan ? "—" : sudahDikirim}
             </div>
           </div>
 
@@ -613,18 +471,20 @@ function Kirim() {
               </span>
             </div>
             <div className="font-judul text-[22px] font-bold text-red-500">
-              {gagalKirim}
+              {dataError && !pelanggan ? "—" : gagalKirim}
             </div>
           </div>
         </div>
 
         {/* ── Status Koneksi & QR WhatsApp ── */}
-        <WhatsAppConnectionCard
-          waStatus={waStatus}
-          waError={waError}
-          reconnecting={reconnecting}
-          onReconnect={handleReconnectWhatsApp}
-        />
+        <WhatsAppReadiness status={waStatus} error={waError} />
+
+        {dataError && (
+          <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <span>Ringkasan pelanggan belum dapat dimuat: {dataError}</span>
+            <button type="button" onClick={fetchPelanggan} className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">Coba Lagi</button>
+          </div>
+        )}
 
         {/* ── Progress Panel ── */}
         <ProgressPanel data={progressData} onSelesai={handleSelesai} onStop={handleStop} stopping={stopping} />
@@ -649,13 +509,13 @@ function Kirim() {
 
             {/* Info Box */}
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4">
-              <div className="grid grid-cols-3 gap-4 text-center">
+              <div className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3">
                 <div>
                   <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wide mb-1">
                     Target Kirim
                   </div>
                   <div className="font-judul text-[16px] font-bold text-slate-800">
-                    {belumDikirim} pelanggan
+                    {dataError && !pelanggan ? "Data belum tersedia" : `${belumDikirim} pelanggan`}
                   </div>
                 </div>
                 <div>
@@ -693,7 +553,7 @@ function Kirim() {
             {/* Tombol Kirim */}
             <button
               onClick={handleKirim}
-              disabled={isSedangKirim || sending || belumDikirim === 0 || !isWaReady}
+              disabled={isSedangKirim || sending || belumDikirim === 0 || !isWaReady || Boolean(dataError && !pelanggan)}
               className={`w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-[14px] font-bold transition-all duration-200 ${
                 isSedangKirim || sending
                   ? "bg-slate-100 text-slate-400 cursor-not-allowed"
@@ -711,7 +571,7 @@ function Kirim() {
                 </>
               ) : !isWaReady ? (
                 <>
-                  <QrCode size={18} />
+                  <Smartphone size={18} />
                   Hubungkan WhatsApp Terlebih Dahulu
                 </>
               ) : belumDikirim === 0 ? (

@@ -114,7 +114,7 @@ export default function UploadSection({ onUploadSuccess }) {
       style={{ animationDelay: "0.1s" }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 border-b border-slate-200 sm:px-6">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
             <Upload size={16} className="text-blue-600" />
@@ -130,6 +130,9 @@ export default function UploadSection({ onUploadSuccess }) {
       <div className="p-6">
         {/* Drop zone */}
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="Pilih atau letakkan file Excel untuk diunggah"
           className={`border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 cursor-pointer ${
             dragOver
               ? "border-blue-400 bg-blue-50/50"
@@ -141,9 +144,16 @@ export default function UploadSection({ onUploadSuccess }) {
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onClick={() => inputRef.current?.click()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
         >
           <input
             ref={inputRef}
+            aria-label="File Excel pelanggan"
             type="file"
             accept=".xlsx,.xls"
             className="hidden"
@@ -209,6 +219,7 @@ export default function UploadSection({ onUploadSuccess }) {
 
         {/* Upload button */}
         <button
+          type="button"
           onClick={handleUpload}
           disabled={!file || uploading}
           className={`mt-4 w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${

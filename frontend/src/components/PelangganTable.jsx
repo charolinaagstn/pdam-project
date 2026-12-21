@@ -3,7 +3,7 @@ import { Search, ChevronLeft, ChevronRight, Users, Database, Trash2, ClipboardCh
 
 const PER_PAGE = 10;
 
-export default function PelangganTable({ data, loading, onHapus, onPantau }) {
+export default function PelangganTable({ data, loading, error = "", onRetry, onHapus, onPantau }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -44,8 +44,8 @@ export default function PelangganTable({ data, loading, onHapus, onPantau }) {
       style={{ animationDelay: "0.25s" }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 flex-wrap gap-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:flex-none">
           <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
             <Database size={16} className="text-blue-600" />
           </div>
@@ -56,15 +56,16 @@ export default function PelangganTable({ data, loading, onHapus, onPantau }) {
             )}
           </div>
         </div>
-        <div className="flex items-center gap-2.5">
-          <div className="relative">
+        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+          <div className="relative min-w-[180px] flex-1 sm:flex-none">
             <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
+              aria-label="Cari nama atau nomor pelanggan"
               placeholder="Cari nama atau no. pelanggan..."
               value={search}
               onChange={(e) => handleSearch(e.target.value)}
-              className="pl-8 pr-4 py-1.5 text-[12.5px] bg-slate-50 border border-slate-200 rounded-xl w-64 focus:outline-none focus:border-blue-300 focus:bg-white transition-all placeholder:text-slate-300"
+              className="w-full pl-8 pr-4 py-2 text-[12.5px] bg-slate-50 border border-slate-200 rounded-xl sm:w-64 focus:outline-none focus:border-blue-300 focus:bg-white transition-all placeholder:text-slate-300"
             />
           </div>
           {onHapus && data && data.length > 0 && (
@@ -79,8 +80,51 @@ export default function PelangganTable({ data, loading, onHapus, onPantau }) {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto w-full">
+      {error && (
+        <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>Data pelanggan gagal dimuat: {error}</span>
+          <button type="button" onClick={onRetry} className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">Coba Lagi</button>
+        </div>
+      )}
+
+      {/* Mobile records retain every field shown by the desktop table. */}
+      {!loading && !error && paged.length > 0 && (
+        <div className="space-y-3 p-3 sm:hidden">
+          {paged.map((item, index) => (
+            <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-3.5">
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="break-words text-sm font-semibold text-slate-900">{item.nama || "-"}</h3>
+                  <p className="mt-0.5 break-words text-xs text-slate-500">{item.alamat || "-"}</p>
+                </div>
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">{(currentPage - 1) * PER_PAGE + index + 1}</span>
+              </div>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-xs">
+                <div><dt className="text-slate-400">ID Pelanggan</dt><dd className="mt-0.5 break-all font-mono text-slate-700">{item.id_pelanggan || "-"}</dd></div>
+                <div><dt className="text-slate-400">No Pelanggan</dt><dd className="mt-0.5 break-all font-mono text-slate-700">{item.no_pelanggan || "-"}</dd></div>
+                <div><dt className="text-slate-400">Bulan</dt><dd className="mt-0.5 text-slate-700">{item.bulan ?? "-"} {item.bulan !== null && item.bulan !== undefined ? "bln" : ""}</dd></div>
+                <div><dt className="text-slate-400">Tagihan</dt><dd className="mt-0.5 text-slate-700">Rp {(item.tagihan || 0).toLocaleString("id-ID")}</dd></div>
+                <div><dt className="text-slate-400">Denda</dt><dd className="mt-0.5 text-slate-700">Rp {(item.denda || 0).toLocaleString("id-ID")}</dd></div>
+                <div><dt className="text-slate-400">Total</dt><dd className="mt-0.5 font-semibold text-slate-900">Rp {(item.total || 0).toLocaleString("id-ID")}</dd></div>
+                <div><dt className="text-slate-400">No HP</dt><dd className="mt-0.5 break-all font-mono text-slate-700">{item.hp || "-"}</dd></div>
+                <div><dt className="text-slate-400">Status Pengiriman</dt><dd className="mt-0.5 font-medium text-slate-700">{item.status_pengiriman === "berhasil" ? "✓ Terkirim" : item.status_pengiriman === "gagal" ? "! Gagal" : item.status_pengiriman ? item.status_pengiriman : "Belum"}{item.status_pengiriman === "gagal" && item.keterangan_gagal ? <span className="mt-0.5 block break-words text-red-600">{item.keterangan_gagal}</span> : null}</dd></div>
+                <div><dt className="text-slate-400">Tgl Input</dt><dd className="mt-0.5 text-slate-700">{item.created_at ? new Date(item.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "2-digit" }) : "-"}</dd></div>
+              </dl>
+              {onPantau && <button type="button" onClick={() => onPantau(item)} className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700"><ClipboardCheck size={14} />Pantau</button>}
+            </article>
+          ))}
+        </div>
+      )}
+      {!loading && !error && paged.length === 0 && (
+        <div className="p-8 text-center sm:hidden">
+          <Users size={30} className="mx-auto text-slate-300" />
+          <p className="mt-2 text-sm text-slate-500">{search ? "Tidak ditemukan pelanggan yang cocok" : "Belum ada data pelanggan"}</p>
+        </div>
+      )}
+      {loading && <div className="p-8 text-center text-sm text-slate-500 sm:hidden">Memuat data pelanggan...</div>}
+
+      {/* Desktop table */}
+      <div className="hidden overflow-x-auto w-full sm:block">
         <table className="w-full border-collapse" style={{ minWidth: "1100px" }}>
           <thead>
             <tr className="bg-slate-50">
@@ -92,7 +136,9 @@ export default function PelangganTable({ data, loading, onHapus, onPantau }) {
             </tr>
           </thead>
           <tbody>
-            {loading ? (
+            {error ? (
+              <tr><td colSpan={onPantau ? 13 : 12} className="py-10 text-center text-sm text-red-600">Data belum dapat ditampilkan. Periksa koneksi lalu coba lagi.</td></tr>
+            ) : loading ? (
               <tr><td colSpan={onPantau ? 13 : 12} className="text-center py-14">
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-8 h-8 rounded-full border-[3px] border-slate-200 border-t-blue-500 animate-spin" />

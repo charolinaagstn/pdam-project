@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPelanggan, hapusSemuaData, tambahKeTindakLanjut } from "../services/api";
-import Header from "../components/Header";
 import UploadSection from "../components/UploadSection";
 import PelangganTable from "../components/PelangganTable";
 import { AlertTriangle, Loader2, ShieldAlert, Trash2 } from "lucide-react";
@@ -14,14 +13,14 @@ function HapusModal({ totalData, onConfirm, onCancel, deleting }) {
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm animate-[masuk-pudar_0.2s_ease]">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden animate-[masuk-pudar_0.25s_ease]">
+      <div role="dialog" aria-modal="true" aria-labelledby="hapus-pelanggan-title" onKeyDown={(event) => event.key === "Escape" && !deleting && onCancel()} className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 max-h-[calc(100dvh-2rem)] overflow-y-auto animate-[masuk-pudar_0.25s_ease]">
         {/* Header */}
         <div className="px-6 pt-6 pb-4">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center">
               <ShieldAlert size={20} className="text-red-500" />
             </div>
-            <h3 className="font-judul text-[16px] font-bold text-slate-900">
+            <h3 id="hapus-pelanggan-title" className="font-judul text-[16px] font-bold text-slate-900">
               Hapus Data Pelanggan Aktif
             </h3>
           </div>
@@ -87,17 +86,20 @@ function Pelanggan() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [actionMessage, setActionMessage] = useState(null);
   const [showHapus, setShowHapus] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
       const result = await getPelanggan();
       setData(result);
     } catch (error) {
       console.error("Gagal mengambil data pelanggan:", error);
-      setData([]);
+      setLoadError(error.message || "Gagal memuat data pelanggan.");
     } finally {
       setLoading(false);
     }
@@ -112,10 +114,11 @@ function Pelanggan() {
     try {
       await hapusSemuaData();
       setShowHapus(false);
-      setData([]);
-      fetchData();
+      setActionMessage({ type: "success", text: "Data pelanggan aktif berhasil dihapus." });
+      await fetchData();
     } catch (err) {
       console.error("Gagal menghapus data:", err);
+      setActionMessage({ type: "error", text: err.message || "Gagal menghapus data pelanggan." });
     } finally {
       setDeleting(false);
     }
@@ -126,21 +129,30 @@ function Pelanggan() {
       const res = await tambahKeTindakLanjut(item.id);
       if (res?.data?.id) {
         navigate(`/tindak-lanjut/${res.data.id}`);
+      } else {
+        setActionMessage({ type: "error", text: "Pelanggan belum dapat ditambahkan ke pemantauan." });
       }
     } catch (err) {
       console.error("Gagal memasukkan ke tindak lanjut:", err);
+      setActionMessage({ type: "error", text: err.message || "Gagal menambahkan pelanggan ke pemantauan." });
     }
   };
 
   // tempat mengedit ui pelanggan
   return (
     <>
-      <Header />
-      <div className="px-8 py-7 pb-16">
+      <div className="page-content">
         <UploadSection onUploadSuccess={fetchData} />
+        {actionMessage && (
+          <div role="status" className={`mb-4 rounded-xl border px-4 py-3 text-sm ${actionMessage.type === "success" ? "border-green-200 bg-green-50 text-green-800" : "border-red-200 bg-red-50 text-red-700"}`}>
+            {actionMessage.text}
+          </div>
+        )}
         <PelangganTable
           data={data}
           loading={loading}
+          error={loadError}
+          onRetry={fetchData}
           onHapus={data && data.length > 0 ? () => setShowHapus(true) : null}
           onPantau={handlePantauTindakLanjut}
         />

@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
 import { getRiwayat, eksporLaporanExcel } from "../services/api";
-import Header from "../components/Header";
 import {
   History,
   Search,
@@ -118,7 +117,6 @@ function Riwayat() {
       }
     } catch (err) {
       setError(err.message || "Gagal mengambil data riwayat pengiriman.");
-      setRows([]);
     } finally {
       setLoading(false);
     }
@@ -193,28 +191,12 @@ function Riwayat() {
 
   return (
     <>
-      <Header />
-
-      <div className="px-4 sm:px-8 py-5 sm:py-7 pb-16 min-h-[calc(100vh-65px)]">
+      <div className="page-content min-h-[calc(100vh-65px)]">
         {/* Card Filter & Tabel Riwayat */}
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm animate-[masuk-pudar_0.45s_ease_forwards] w-full">
           {/* Header Card */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                <History size={18} className="text-blue-600" />
-              </div>
-              <div>
-                <h1 className="font-judul text-[15px] font-bold text-slate-900">
-                  Riwayat Pengiriman WhatsApp
-                </h1>
-                <p className="text-[11.5px] text-slate-400 mt-0.5">
-                  Catatan permanen seluruh percobaan pengiriman notifikasi tunggakan
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex items-center gap-2.5 flex-wrap ml-auto">
               <div className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[12px] text-slate-600 font-medium">
                 Total Catatan:{" "}
                 <span className="font-judul font-bold text-slate-900">
@@ -360,7 +342,38 @@ function Riwayat() {
           )}
 
           {/* Table */}
-          <div className="overflow-x-auto w-full">
+          {!loading && rows.length > 0 && (
+            <div className="space-y-3 p-3 sm:hidden">
+              {rows.map((item, idx) => (
+                <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="break-words text-sm font-semibold text-slate-900">{formatDisplayValue(item.nama)}</h3>
+                      <p className="mt-1 break-all font-mono text-xs text-slate-600">{formatDisplayValue(item.no_pelanggan)}</p>
+                    </div>
+                    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold ${item.status === "berhasil" ? "border-green-200 bg-green-50 text-green-700" : "border-red-200 bg-red-50 text-red-700"}`}>
+                      {item.status === "berhasil" ? <><CheckCircle2 size={12} />Berhasil</> : <><XCircle size={12} />Gagal</>}
+                    </span>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-xs">
+                    <div><dt className="text-slate-400">ID Pelanggan</dt><dd className="mt-0.5 break-all font-mono text-slate-700">{formatDisplayValue(item.id_pelanggan)}</dd></div>
+                    <div><dt className="text-slate-400">No. WhatsApp</dt><dd className="mt-0.5 break-all font-mono text-slate-700">{formatDisplayValue(item.hp)}</dd></div>
+                    <div><dt className="text-slate-400">Tanggal &amp; Waktu</dt><dd className="mt-0.5 text-slate-700">{formatTanggalWaktu(item.tanggal)}</dd></div>
+                    <div><dt className="text-slate-400">No</dt><dd className="mt-0.5 text-slate-700">{(currentPage - 1) * currentLimit + idx + 1}</dd></div>
+                    <div className="col-span-2"><dt className="text-slate-400">Keterangan Kegagalan</dt><dd className="mt-0.5 break-words text-slate-700">{item.status === "gagal" ? formatDisplayValue(item.keterangan_gagal) : "-"}</dd></div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+          )}
+          {!loading && rows.length === 0 && (
+            <div className="p-8 text-center text-sm text-slate-500 sm:hidden">
+              {error ? "Riwayat belum dapat dimuat. Gunakan tombol Coba Lagi." : hasActiveFilter ? "Tidak ada riwayat pengiriman yang sesuai filter" : "Belum ada catatan riwayat pengiriman"}
+            </div>
+          )}
+          {loading && <div className="p-8 text-center text-sm text-slate-500 sm:hidden">Memuat riwayat pengiriman...</div>}
+
+          <div className="hidden overflow-x-auto w-full sm:block">
             <table className="w-full border-collapse" style={{ minWidth: "960px" }}>
               <thead>
                 <tr className="bg-slate-50">
