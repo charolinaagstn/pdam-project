@@ -30,25 +30,23 @@ export default function AdminMiddleware() {
     return () => setAuthContextProvider(null);
   }, [isAdminAuthorized, getToken, user]);
 
-  // Tunggu Clerk selesai memuat sesi dan data user sebelum menentukan akses
   if (!isAuthLoaded || (isSignedIn && !isUserLoaded)) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50 font-utama px-4">
-        <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shadow-sm">
-          <Loader2 size={22} className="text-blue-600 animate-spin" />
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#f6f7fb] px-4">
+        <div className="pm-card flex flex-col items-center gap-3 px-10 py-8">
+          <div className="w-11 h-11 rounded-2xl bg-[#eef2ff] border border-[#c7d2fe] flex items-center justify-center">
+            <Loader2 size={20} className="text-[#4f46e5] animate-spin" aria-hidden="true" />
+          </div>
+          <div className="flex items-center gap-1.5 text-[14px] font-semibold text-[#111827]">
+            <ShieldCheck size={16} className="text-[#4f46e5]" aria-hidden="true" />
+            Memeriksa akses admin...
+          </div>
+          <p className="text-[12.5px] text-[#64748b]">Mohon tunggu sebentar</p>
         </div>
-        <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-          <ShieldCheck size={16} className="text-blue-600" />
-          Memverifikasi sesi admin...
-        </div>
-        <p className="text-xs text-slate-400">
-          Mohon tunggu sebentar
-        </p>
       </div>
     );
   }
 
-  // Belum login -> arahkan ke halaman login
   if (!isSignedIn) {
     return (
       <Navigate
@@ -59,7 +57,6 @@ export default function AdminMiddleware() {
     );
   }
 
-  // Sudah login tetapi role di publicMetadata bukan "admin" -> arahkan ke halaman login
   if (role !== "admin") {
     return (
       <Navigate
@@ -73,7 +70,6 @@ export default function AdminMiddleware() {
     );
   }
 
-  // Pastikan provider terdaftar langsung sebelum child merender fetch awal
   const identity =
     user?.primaryEmailAddress?.emailAddress ||
     user?.fullName ||

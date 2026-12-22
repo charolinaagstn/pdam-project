@@ -1,77 +1,186 @@
+import { createElement, useRef } from "react";
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Users, Send, History, ClipboardCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Send,
+  History,
+  ClipboardCheck,
+  Smartphone,
+  X,
+} from "lucide-react";
+import logo from "../assets/logo.png";
+import { gsap, useGSAP, prefersReducedMotion, MOTION_EASE } from "../utils/motion";
 
-const MENU = [
-  { to: "/",              label: "Dashboard",            icon: LayoutDashboard, end: true },
-  { to: "/pelanggan",     label: "Data Pelanggan",       icon: Users },
-  { to: "/kirim",         label: "Kirim Notifikasi",     icon: Send },
-  { to: "/riwayat",       label: "Riwayat Pengiriman",   icon: History },
-  { to: "/tindak-lanjut", label: "Status Tindak Lanjut", icon: ClipboardCheck },
+const GROUPS = [
+  {
+    label: "Utama",
+    items: [
+      { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+      { to: "/pelanggan", label: "Data Pelanggan", icon: Users },
+    ],
+  },
+  {
+    label: "Pengingat",
+    items: [
+      { to: "/kirim", label: "Kirim Pengingat", icon: Send },
+      { to: "/riwayat", label: "Riwayat Pengiriman", icon: History },
+    ],
+  },
+  {
+    label: "Lanjutan",
+    items: [
+      { to: "/tindak-lanjut", label: "Tindak Lanjut", icon: ClipboardCheck },
+      { to: "/koneksi-whatsapp", label: "Koneksi WhatsApp", icon: Smartphone },
+    ],
+  },
 ];
 
-export default function Sidebar({ collapsed, setCollapsed }) {
+function NavigationLinks({ collapsed = false, onNavigate }) {
   return (
-    <aside className="bilah-sisi" data-rapat={String(collapsed)}>
-
-      {/* Merek */}
-      <div className="sisi-merek">
-        <div className="sisi-logo">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-            <path d="M12 2C12 2 4 10 4 15a8 8 0 0016 0C20 10 12 2 12 2z"/>
-          </svg>
-        </div>
-        <div className="sisi-teks">
-          <div className="sisi-nama">PDAM Panel</div>
-          <div className="sisi-keterangan">Sistem Monitoring</div>
-        </div>
-        <button className="sisi-tombol" onClick={() => setCollapsed(!collapsed)}>
-          {collapsed ? <ChevronRight size={12}/> : <ChevronLeft size={12}/>}
-        </button>
-      </div>
-
-      {/* Navigasi */}
-      <nav className="sisi-navigasi">
-        {!collapsed && <div className="sisi-label-grup">Menu Utama</div>}
-        {MENU.map(({ to, label, icon, end }) => {
-          const Icon = icon;
-          return (
+    <nav className="pm-nav" aria-label="Navigasi utama">
+      {GROUPS.map((group) => (
+        <div className="pm-nav-group" key={group.label}>
+          {!collapsed && <div className="pm-nav-label">{group.label}</div>}
+          {group.items.map(({ to, label, icon, end }) => (
             <NavLink
-              key={to} to={to} end={end}
-              className={({ isActive }) => `sisi-tautan${isActive ? " active" : ""}`}
+              key={to}
+              to={to}
+              end={end}
+              aria-label={label}
+              title={collapsed ? label : undefined}
+              onClick={onNavigate}
+              onMouseEnter={(event) => {
+                if (collapsed) {
+                  event.currentTarget.style.setProperty(
+                    "--tooltip-top",
+                    `${event.currentTarget.getBoundingClientRect().top}px`,
+                  );
+                }
+              }}
+              onFocus={(event) => {
+                if (collapsed) {
+                  event.currentTarget.style.setProperty(
+                    "--tooltip-top",
+                    `${event.currentTarget.getBoundingClientRect().top}px`,
+                  );
+                }
+              }}
+              className={({ isActive }) => `pm-nav-link${isActive ? " active" : ""}`}
             >
-              <Icon size={16} style={{ flexShrink: 0 }} />
-              <span className="sisi-teks-tautan">{label}</span>
+              {createElement(icon, { size: 18, strokeWidth: 1.85, "aria-hidden": true, className: "shrink-0" })}
+              {!collapsed && <span className="truncate">{label}</span>}
+              {collapsed && (
+                <span className="pm-nav-tooltip" aria-hidden="true">
+                  {label}
+                </span>
+              )}
             </NavLink>
-          );
-        })}
-      </nav>
-
-      {/* Hiasan */}
-      {collapsed ? (
-        <div className="sisi-hiasan-mini">
-          <div className="sisi-hiasan-mini-titik">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="#2563eb">
-              <path d="M12 2C12 2 4 10 4 15a8 8 0 0016 0C20 10 12 2 12 2z"/>
-            </svg>
-          </div>
+          ))}
         </div>
-      ) : (
-        <div className="sisi-hiasan">
-          <div className="sisi-hiasan-kartu">
-            <div className="sisi-hiasan-ikon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-                <path d="M12 2C12 2 4 10 4 15a8 8 0 0016 0C20 10 12 2 12 2z"/>
-              </svg>
-            </div>
-            <div className="sisi-hiasan-judul">Layanan Air Bersih</div>
-            <div className="sisi-hiasan-desk">Monitoring & penagihan tunggakan pelanggan PDAM.</div>
-          </div>
+      ))}
+    </nav>
+  );
+}
+
+function Brand({ collapsed = false }) {
+  return (
+    <div className="pm-brand">
+      <div className="pm-brand-mark">
+        <img
+          src={logo}
+          alt={collapsed ? "PDAM Tirta Musi" : ""}
+          aria-hidden={!collapsed ? true : undefined}
+        />
+      </div>
+      {!collapsed && (
+        <div className="min-w-0">
+          <div className="pm-brand-name">Tirta Musi</div>
+          <div className="pm-brand-sub">Unit KM IV</div>
         </div>
       )}
+    </div>
+  );
+}
 
-      {/* Catatan Kaki */}
-      <div className="sisi-catatan-kaki">© {new Date().getFullYear()} PDAM Tirta Musi</div>
+function MobileDrawer({ onClose }) {
+  const layerRef = useRef(null);
+  const drawerRef = useRef(null);
+  const backdropRef = useRef(null);
 
-    </aside>
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      if (backdropRef.current) {
+        gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: MOTION_EASE });
+      }
+      if (drawerRef.current) {
+        gsap.fromTo(
+          drawerRef.current,
+          { x: -32, opacity: 0.85 },
+          { x: 0, opacity: 1, duration: 0.28, ease: MOTION_EASE, clearProps: "transform" },
+        );
+      }
+    },
+    { scope: layerRef },
+  );
+
+  return (
+    <div ref={layerRef} className="mobile-nav-layer">
+      <button
+        ref={backdropRef}
+        className="mobile-nav-backdrop"
+        type="button"
+        aria-label="Tutup navigasi"
+        onClick={onClose}
+      />
+      <aside
+        ref={drawerRef}
+        id="mobile-navigation"
+        className="mobile-nav-drawer"
+        data-mobile-drawer
+        aria-label="Navigasi utama"
+      >
+        <div className="mobile-nav-heading">
+          <Brand />
+          <button
+            type="button"
+            className="pm-icon-btn border border-[#e6e9f2] bg-white"
+            onClick={onClose}
+            aria-label="Tutup menu navigasi"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <NavigationLinks onNavigate={onClose} />
+        <div className="pm-sidebar-footer">
+          <div className="font-medium text-[#334155]">Perumda Tirta Musi</div>
+          <div>© {new Date().getFullYear()} Unit Pelayanan KM IV</div>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export default function Sidebar({ collapsed, mobileOpen, onMobileClose }) {
+  return (
+    <>
+      <aside
+        className="pm-sidebar"
+        data-collapsed={String(collapsed)}
+        aria-label="Sidebar navigasi"
+      >
+        <Brand collapsed={collapsed} />
+        <NavigationLinks collapsed={collapsed} />
+        {!collapsed && (
+          <div className="pm-sidebar-footer">
+            <div className="font-medium text-[#334155]">Perumda Tirta Musi</div>
+            <div>© {new Date().getFullYear()} Unit Pelayanan KM IV</div>
+          </div>
+        )}
+      </aside>
+
+      {mobileOpen && <MobileDrawer onClose={onMobileClose} />}
+    </>
   );
 }

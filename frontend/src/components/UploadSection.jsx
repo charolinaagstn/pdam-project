@@ -1,24 +1,26 @@
 import { useState, useRef } from "react";
-import { Upload, FileSpreadsheet, CheckCircle, AlertCircle, X } from "lucide-react";
+import { Upload, FileSpreadsheet, X, Loader2 } from "lucide-react";
 import { uploadExcel } from "../services/api";
+import MessageBar from "./ui/MessageBar";
 
 const ALLOWED_TYPES = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/vnd.ms-excel",
 ];
 const ALLOWED_EXTENSIONS = [".xlsx", ".xls"];
-const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+const MAX_SIZE = 2 * 1024 * 1024;
 
 function validateFile(file) {
   if (!file) return "Silakan pilih file terlebih dahulu.";
 
-  const ext = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+  const dotIdx = file.name.lastIndexOf(".");
+  const ext = dotIdx >= 0 ? file.name.substring(dotIdx).toLowerCase() : "";
   if (!ALLOWED_EXTENSIONS.includes(ext) && !ALLOWED_TYPES.includes(file.type)) {
-    return "Format file tidak valid. Hanya file .xlsx dan .xls yang diperbolehkan.";
+    return "Format file tidak didukung. Gunakan file .xlsx atau .xls.";
   }
 
   if (file.size > MAX_SIZE) {
-    return `Ukuran file terlalu besar (${(file.size / 1024 / 1024).toFixed(1)}MB). Maksimal 2MB.`;
+    return `Ukuran file terlalu besar (${(file.size / 1024 / 1024).toFixed(1)} MB). Maksimal 2 MB.`;
   }
 
   return null;
@@ -27,13 +29,12 @@ function validateFile(file) {
 export default function UploadSection({ onUploadSuccess }) {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
-  const [message, setMessage] = useState(null); // { type: "success" | "error", text: string }
+  const [message, setMessage] = useState(null);
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef(null);
 
   function handleFileChange(selectedFile) {
     setMessage(null);
-
     if (!selectedFile) return;
 
     const error = validateFile(selectedFile);
@@ -49,18 +50,7 @@ export default function UploadSection({ onUploadSuccess }) {
   function handleDrop(e) {
     e.preventDefault();
     setDragOver(false);
-    const droppedFile = e.dataTransfer.files[0];
-    handleFileChange(droppedFile);
-  }
-
-  function handleDragOver(e) {
-    e.preventDefault();
-    setDragOver(true);
-  }
-
-  function handleDragLeave(e) {
-    e.preventDefault();
-    setDragOver(false);
+    handleFileChange(e.dataTransfer.files[0]);
   }
 
   async function handleUpload() {
@@ -68,7 +58,6 @@ export default function UploadSection({ onUploadSuccess }) {
       setMessage({ type: "error", text: "Silakan pilih file terlebih dahulu." });
       return;
     }
-
     const error = validateFile(file);
     if (error) {
       setMessage({ type: "error", text: error });
@@ -85,17 +74,16 @@ export default function UploadSection({ onUploadSuccess }) {
       if (result.duplikat > 0) parts.push(`${result.duplikat} duplikat dilewati`);
       if (result.tidakValid > 0) parts.push(`${result.tidakValid} tidak valid`);
       if (result.perluPemeriksaan > 0) {
-        parts.push(`${result.perluPemeriksaan} perlu pemeriksaan (HP/No SL kosong)`);
+        parts.push(`${result.perluPemeriksaan} perlu pemeriksaan (HP, No SL, bulan, atau total kosong)`);
       }
-      const text = `Data berhasil diupload! (${parts.join(", ")})`;
-      setMessage({ type: "success", text });
+      setMessage({ type: "success", text: `Berhasil diunggah (${parts.join(", ")}).` });
       setFile(null);
       if (inputRef.current) inputRef.current.value = "";
       if (onUploadSuccess) onUploadSuccess();
     } catch (err) {
       setMessage({
         type: "error",
-        text: err.message || "Terjadi kesalahan saat mengupload file.",
+        text: err.message || "Gagal mengunggah file. Silakan coba lagi.",
       });
     } finally {
       setUploading(false);
@@ -109,41 +97,53 @@ export default function UploadSection({ onUploadSuccess }) {
   }
 
   return (
-    <div
-      className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm mb-6 opacity-0 animate-[masuk-pudar_0.5s_ease_forwards]"
-      style={{ animationDelay: "0.1s" }}
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
-            <Upload size={16} className="text-blue-600" />
+    <section data-anim="card" className="pm-card p-5 sm:p-6" aria-labelledby="upload-section-title">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef2ff] text-[#4f46e5]">
+            <Upload size={17} strokeWidth={1.85} aria-hidden="true" />
+          </span>
+          <div>
+            <h2 id="upload-section-title" className="text-[15px] font-semibold text-[#111827]">
+              Unggah File Excel
+            </h2>
+            <p className="text-[12.5px] text-[#64748b]">Format .xlsx atau .xls, maksimal 2 MB.</p>
           </div>
-          <h2 className="font-judul text-[14.5px] font-bold text-slate-900">Upload Data Pelanggan</h2>
         </div>
-        <span className="text-[11px] text-slate-400 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
-          .xlsx / .xls • Maks 2MB
-        </span>
       </div>
 
-      {/* Body */}
-      <div className="p-6">
-        {/* Drop zone */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div
-          className={`border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 cursor-pointer ${
+          role="button"
+          tabIndex={0}
+          aria-label="Pilih atau letakkan file Excel untuk diunggah"
+          className={`flex flex-wrap items-center gap-3.5 rounded-2xl border-2 border-dashed px-5 py-4 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#4f46e5]/30 ${
             dragOver
-              ? "border-blue-400 bg-blue-50/50"
+              ? "border-[#4f46e5] bg-[#eef2ff]/70"
               : file
-              ? "border-green-300 bg-green-50/30"
-              : "border-slate-200 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/30"
+                ? "border-[#10b981] bg-[#ecfdf5]/60"
+                : "border-[#d3d8e6] bg-[#f9fafc] hover:border-[#a5b4fc] hover:bg-[#eef2ff]/30"
           }`}
           onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+          }}
           onClick={() => inputRef.current?.click()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
         >
           <input
             ref={inputRef}
+            aria-label="File Excel pelanggan"
             type="file"
             accept=".xlsx,.xls"
             className="hidden"
@@ -151,85 +151,77 @@ export default function UploadSection({ onUploadSuccess }) {
           />
 
           {file ? (
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-                <FileSpreadsheet size={24} className="text-green-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-slate-800">{file.name}</p>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  {(file.size / 1024).toFixed(1)} KB
+            <>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-[#a7f3d0] text-[#047857]">
+                <FileSpreadsheet size={20} aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13.5px] font-semibold text-[#111827]">{file.name}</p>
+                <p className="text-[12px] text-[#64748b] tabular-nums">
+                  {(file.size / 1024).toFixed(1)} KB · Siap diunggah
                 </p>
               </div>
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   removeFile();
                 }}
-                className="flex items-center gap-1.5 text-xs text-red-500 hover:text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors"
+                className="pm-btn pm-btn-danger-outline pm-btn-sm shrink-0"
               >
-                <X size={12} />
-                Hapus file
+                <X size={13} aria-hidden="true" />
+                Hapus
               </button>
-            </div>
+            </>
           ) : (
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center">
-                <Upload size={24} className="text-slate-400" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-slate-600">
-                  Drag & drop file Excel di sini
+            <>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-[#e6e9f2] text-[#64748b] shadow-xs">
+                <Upload size={18} aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[13.5px] font-medium text-[#111827]">
+                  Seret file ke sini, atau{" "}
+                  <span className="font-semibold text-[#4f46e5]">pilih dari komputer</span>
                 </p>
-                <p className="text-xs text-slate-400 mt-1">
-                  atau <span className="text-blue-500 font-medium">klik untuk memilih file</span>
+                <p className="text-[12px] text-[#64748b] mt-0.5">
+                  Pastikan kolom sesuai format daftar tunggakan unit.
                 </p>
               </div>
-            </div>
+            </>
           )}
         </div>
 
-        {/* Message */}
-        {message && (
-          <div
-            className={`flex items-start gap-2.5 mt-4 p-3.5 rounded-xl text-sm ${
-              message.type === "success"
-                ? "bg-green-50 border border-green-200 text-green-700"
-                : "bg-red-50 border border-red-200 text-red-700"
-            }`}
-          >
-            {message.type === "success" ? (
-              <CheckCircle size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
-            ) : (
-              <AlertCircle size={16} className="text-red-500 mt-0.5 flex-shrink-0" />
-            )}
-            <span>{message.text}</span>
-          </div>
-        )}
-
-        {/* Upload button */}
         <button
+          type="button"
           onClick={handleUpload}
           disabled={!file || uploading}
-          className={`mt-4 w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
-            !file || uploading
-              ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-              : "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md hover:shadow-lg hover:from-blue-700 hover:to-blue-600 active:scale-[0.98]"
+          className={`pm-btn min-h-[46px] px-6 lg:min-w-[164px] ${
+            !file || uploading ? "pm-btn-secondary" : "pm-btn-primary"
           }`}
         >
           {uploading ? (
             <>
-              <div className="w-4 h-4 rounded-full border-2 border-slate-300 border-t-slate-500 animate-spin" />
-              Mengupload...
+              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+              Mengunggah...
             </>
           ) : (
             <>
-              <Upload size={16} />
-              Upload Data
+              <Upload size={15} aria-hidden="true" />
+              Unggah Data
             </>
           )}
         </button>
       </div>
-    </div>
+
+      {message && (
+        <MessageBar
+          tone={message.type === "success" ? "success" : "danger"}
+          className="mt-4"
+          onDismiss={() => setMessage(null)}
+        >
+          {message.text}
+        </MessageBar>
+      )}
+    </section>
   );
 }

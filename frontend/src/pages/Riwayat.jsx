@@ -1,17 +1,16 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { getRiwayat, eksporLaporanExcel } from "../services/api";
-import Header from "../components/Header";
+import { usePageMotion } from "../utils/motion";
+import StatusBadge from "../components/ui/StatusBadge";
+import PaginationBar from "../components/ui/PaginationBar";
+import MessageBar from "../components/ui/MessageBar";
 import {
   History,
   Search,
   RotateCcw,
-  ChevronLeft,
-  ChevronRight,
-  AlertCircle,
   RefreshCw,
-  CheckCircle2,
-  XCircle,
   Download,
+  Loader2,
 } from "lucide-react";
 
 const LIMIT_OPTIONS = [20, 50, 100];
@@ -25,7 +24,6 @@ function formatDisplayValue(val) {
 function formatTanggalWaktu(value) {
   if (!value) return "-";
   const raw = String(value).trim();
-  // Format default SQLite CURRENT_TIMESTAMP adalah UTC ("YYYY-MM-DD HH:MM:SS")
   const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)
     ? `${raw.replace(" ", "T")}Z`
     : raw;
@@ -41,27 +39,8 @@ function formatTanggalWaktu(value) {
   });
 }
 
-function getPageNumbers(currentPage, totalPages) {
-  const pages = [];
-  if (totalPages <= 5) {
-    for (let i = 1; i <= totalPages; i++) pages.push(i);
-  } else {
-    pages.push(1);
-    if (currentPage > 3) pages.push("...");
-    for (
-      let i = Math.max(2, currentPage - 1);
-      i <= Math.min(totalPages - 1, currentPage + 1);
-      i++
-    ) {
-      pages.push(i);
-    }
-    if (currentPage < totalPages - 2) pages.push("...");
-    pages.push(totalPages);
-  }
-  return pages;
-}
-
 function Riwayat() {
+  const scopeRef = useRef(null);
   const [rows, setRows] = useState([]);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -84,7 +63,8 @@ function Riwayat() {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
-  // Debounce input pencarian agar tidak memanggil API pada setiap ketikan
+  usePageMotion(scopeRef, { key: "riwayat" });
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
@@ -118,7 +98,6 @@ function Riwayat() {
       }
     } catch (err) {
       setError(err.message || "Gagal mengambil data riwayat pengiriman.");
-      setRows([]);
     } finally {
       setLoading(false);
     }
@@ -192,359 +171,325 @@ function Riwayat() {
   const endIndex = Math.min(currentPage * currentLimit, totalData);
 
   return (
-    <>
-      <Header />
-
-      <div className="px-4 sm:px-8 py-5 sm:py-7 pb-16 min-h-[calc(100vh-65px)]">
-        {/* Card Filter & Tabel Riwayat */}
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm animate-[masuk-pudar_0.45s_ease_forwards] w-full">
-          {/* Header Card */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                <History size={18} className="text-blue-600" />
-              </div>
-              <div>
-                <h1 className="font-judul text-[15px] font-bold text-slate-900">
-                  Riwayat Pengiriman WhatsApp
-                </h1>
-                <p className="text-[11.5px] text-slate-400 mt-0.5">
-                  Catatan permanen seluruh percobaan pengiriman notifikasi tunggakan
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <div className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[12px] text-slate-600 font-medium">
-                Total Catatan:{" "}
-                <span className="font-judul font-bold text-slate-900">
-                  {loading ? "..." : totalData.toLocaleString("id-ID")}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={handleEksporExcel}
-                disabled={exporting || loading}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors disabled:opacity-50"
-              >
-                <Download size={13} />
-                {exporting ? "Mengekspor..." : "Ekspor Excel"}
-              </button>
-              <button
-                type="button"
-                onClick={fetchRiwayat}
-                disabled={loading}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-colors disabled:opacity-50"
-              >
-                <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
-                Muat Ulang
-              </button>
+    <div ref={scopeRef} className="page-content">
+      <section
+        data-anim="panel"
+        className="pm-card overflow-hidden w-full"
+        aria-labelledby="riwayat-panel-title"
+      >
+        {/* Card Header */}
+        <div className="pm-card-header">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#c7d2fe] bg-[#eef2ff] text-[#4f46e5]">
+              <History size={16} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 id="riwayat-panel-title" className="text-[15.5px] font-semibold tracking-tight text-[#111827]">
+                Daftar Pengiriman
+              </h2>
+              <p className="mt-0.5 text-[12.5px] text-[#64748b] tabular-nums">
+                Total catatan:{" "}
+                <strong className="font-semibold text-[#111827]">
+                  {loading ? "…" : totalData.toLocaleString("id-ID")}
+                </strong>
+              </p>
             </div>
           </div>
 
-          {/* Filter Toolbar */}
-          <div className="px-5 py-4 bg-slate-50/60 border-b border-slate-200">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-              {/* Pencarian */}
-              <div className="lg:col-span-4">
-                <label
-                  htmlFor="riwayat-search"
-                  className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1"
-                >
-                  Cari Pelanggan
-                </label>
-                <div className="relative">
-                  <Search
-                    size={14}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                  <input
-                    id="riwayat-search"
-                    type="text"
-                    placeholder="No. pelanggan, ID pelanggan, atau nama..."
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-[12.5px] bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 transition-all placeholder:text-slate-300"
-                  />
-                </div>
-              </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleEksporExcel}
+              disabled={exporting || loading}
+              className="pm-btn pm-btn-primary pm-btn-sm"
+            >
+              <Download size={14} aria-hidden="true" />
+              {exporting ? "Mengekspor..." : "Ekspor Excel"}
+            </button>
+            <button
+              type="button"
+              onClick={fetchRiwayat}
+              disabled={loading}
+              className="pm-btn pm-btn-secondary pm-btn-sm"
+            >
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} aria-hidden="true" />
+              Muat Ulang
+            </button>
+          </div>
+        </div>
 
-              {/* Filter Status */}
-              <div className="lg:col-span-2">
-                <label
-                  htmlFor="riwayat-status"
-                  className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1"
-                >
-                  Status
-                </label>
-                <select
-                  id="riwayat-status"
-                  value={status}
-                  onChange={(e) => handleStatusChange(e.target.value)}
-                  className="w-full px-3 py-2 text-[12.5px] bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 text-slate-700"
-                >
-                  <option value="semua">Semua Status</option>
-                  <option value="berhasil">Berhasil</option>
-                  <option value="gagal">Gagal</option>
-                </select>
-              </div>
-
-              {/* Tanggal Mulai */}
-              <div className="lg:col-span-2">
-                <label
-                  htmlFor="riwayat-tgl-mulai"
-                  className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1"
-                >
-                  Tanggal Mulai
-                </label>
+        {/* Filter Toolbar */}
+        <div className="border-b border-[#eef0f6] bg-[#f9fafc] px-5 py-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+            <div className="sm:col-span-2 lg:col-span-4">
+              <label htmlFor="riwayat-search" className="pm-label">
+                Cari Pelanggan
+              </label>
+              <div className="relative">
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748b]"
+                  aria-hidden="true"
+                />
                 <input
-                  id="riwayat-tgl-mulai"
-                  type="date"
-                  value={tanggalMulai}
-                  onChange={(e) => handleTanggalMulaiChange(e.target.value)}
-                  className="w-full px-3 py-2 text-[12.5px] bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 text-slate-700"
+                  id="riwayat-search"
+                  type="text"
+                  placeholder="No. pelanggan, ID, atau nama..."
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  className="pm-input pl-10"
                 />
               </div>
+            </div>
 
-              {/* Tanggal Akhir */}
-              <div className="lg:col-span-2">
-                <label
-                  htmlFor="riwayat-tgl-akhir"
-                  className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1"
-                >
-                  Tanggal Akhir
-                </label>
-                <input
-                  id="riwayat-tgl-akhir"
-                  type="date"
-                  value={tanggalAkhir}
-                  onChange={(e) => handleTanggalAkhirChange(e.target.value)}
-                  className="w-full px-3 py-2 text-[12.5px] bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-100 text-slate-700"
-                />
-              </div>
+            <div className="lg:col-span-2">
+              <label htmlFor="riwayat-status" className="pm-label">
+                Status
+              </label>
+              <select
+                id="riwayat-status"
+                value={status}
+                onChange={(e) => handleStatusChange(e.target.value)}
+                className="pm-input"
+              >
+                <option value="semua">Semua Status</option>
+                <option value="berhasil">Berhasil</option>
+                <option value="gagal">Gagal</option>
+              </select>
+            </div>
 
-              {/* Tombol Reset Filter */}
-              <div className="lg:col-span-2">
+            <div className="lg:col-span-2">
+              <label htmlFor="riwayat-tgl-mulai" className="pm-label">
+                Tanggal Mulai
+              </label>
+              <input
+                id="riwayat-tgl-mulai"
+                type="date"
+                value={tanggalMulai}
+                onChange={(e) => handleTanggalMulaiChange(e.target.value)}
+                className="pm-input text-[12.5px]"
+              />
+            </div>
+
+            <div className="lg:col-span-2">
+              <label htmlFor="riwayat-tgl-akhir" className="pm-label">
+                Tanggal Akhir
+              </label>
+              <input
+                id="riwayat-tgl-akhir"
+                type="date"
+                value={tanggalAkhir}
+                onChange={(e) => handleTanggalAkhirChange(e.target.value)}
+                className="pm-input text-[12.5px]"
+              />
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-2">
+              <button
+                type="button"
+                onClick={handleResetFilter}
+                disabled={!hasActiveFilter}
+                className="pm-btn pm-btn-secondary w-full"
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                Reset Filter
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Error Banner */}
+        {error && (
+          <div className="px-5 pt-4 sm:px-6">
+            <MessageBar
+              tone="danger"
+              actions={
                 <button
                   type="button"
-                  onClick={handleResetFilter}
-                  disabled={!hasActiveFilter}
-                  className={`w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[12.5px] font-semibold border transition-all ${
-                    hasActiveFilter
-                      ? "bg-white text-slate-700 border-slate-300 hover:bg-slate-100 active:scale-[0.98]"
-                      : "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
-                  }`}
+                  onClick={fetchRiwayat}
+                  className="pm-btn pm-btn-secondary pm-btn-sm"
                 >
-                  <RotateCcw size={13} />
-                  Reset Filter
+                  Coba Lagi
                 </button>
-              </div>
-            </div>
+              }
+            >
+              {error}
+            </MessageBar>
           </div>
+        )}
 
-          {/* Error Banner */}
-          {error && (
-            <div className="mx-5 mt-4 p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-2.5 text-[13px] text-red-600">
-                <AlertCircle size={16} className="flex-shrink-0" />
-                <span>{error}</span>
-              </div>
-              <button
-                type="button"
-                onClick={fetchRiwayat}
-                className="px-3 py-1 rounded-lg text-[12px] font-semibold bg-white border border-red-200 text-red-600 hover:bg-red-100 transition-colors"
-              >
-                Coba Lagi
-              </button>
-            </div>
-          )}
+        {/* Mobile record cards (all 8 fields retained) */}
+        {!loading && rows.length > 0 && (
+          <div className="divide-y divide-[#eef0f6] sm:hidden">
+            {rows.map((item, idx) => (
+              <article key={item.id} className="p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="break-words text-[14px] font-semibold text-[#111827]">
+                      {formatDisplayValue(item.nama)}
+                    </h3>
+                    <p className="mt-0.5 break-all font-mono text-[12px] text-[#64748b] tabular-nums">
+                      {formatDisplayValue(item.no_pelanggan)}
+                    </p>
+                  </div>
+                  <StatusBadge type="hasilWa" value={item.status} className="shrink-0" />
+                </div>
+                <dl className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-2.5 border-t border-[#eef0f6] pt-3.5 text-[12.5px]">
+                  <div>
+                    <dt className="text-[#64748b]">ID Pelanggan</dt>
+                    <dd className="mt-0.5 break-all font-mono text-[#111827]">
+                      {formatDisplayValue(item.id_pelanggan)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#64748b]">No. WhatsApp</dt>
+                    <dd className="mt-0.5 break-all font-mono text-[#111827]">
+                      {formatDisplayValue(item.hp)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#64748b]">Tanggal &amp; Waktu</dt>
+                    <dd className="mt-0.5 text-[#111827] tabular-nums">
+                      {formatTanggalWaktu(item.tanggal)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#64748b]">No</dt>
+                    <dd className="mt-0.5 font-mono text-[#111827] tabular-nums">
+                      {(currentPage - 1) * currentLimit + idx + 1}
+                    </dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="text-[#64748b]">Keterangan Kegagalan</dt>
+                    <dd className="mt-0.5 break-words text-[#334155]">
+                      {item.status === "gagal" ? formatDisplayValue(item.keterangan_gagal) : "-"}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            ))}
+          </div>
+        )}
+        {!loading && rows.length === 0 && (
+          <div className="p-10 text-center text-[13.5px] text-[#64748b] sm:hidden">
+            {error
+              ? "Riwayat belum dapat dimuat. Gunakan tombol Coba Lagi."
+              : hasActiveFilter
+                ? "Tidak ada riwayat pengiriman yang sesuai filter."
+                : "Belum ada catatan riwayat pengiriman."}
+          </div>
+        )}
+        {loading && (
+          <div className="p-10 text-center text-[13.5px] text-[#64748b] sm:hidden">
+            Memuat riwayat pengiriman...
+          </div>
+        )}
 
-          {/* Table */}
-          <div className="overflow-x-auto w-full">
-            <table className="w-full border-collapse" style={{ minWidth: "960px" }}>
-              <thead>
-                <tr className="bg-slate-50">
-                  {[
-                    "No",
-                    "No. Pelanggan",
-                    "ID Pelanggan",
-                    "Nama Pelanggan",
-                    "No. WhatsApp",
-                    "Tanggal & Waktu",
-                    "Status",
-                    "Keterangan Kegagalan",
-                  ].map((heading) => (
-                    <th
-                      key={heading}
-                      className="px-4 py-3 text-[10.5px] font-bold text-slate-400 uppercase tracking-wide text-left border-b border-slate-200 whitespace-nowrap"
-                    >
-                      {heading}
-                    </th>
-                  ))}
+        {/* Desktop 8-Column Table */}
+        <div className="hidden overflow-x-auto w-full sm:block">
+          <table className="pm-table" style={{ minWidth: "980px" }}>
+            <thead>
+              <tr>
+                {[
+                  "No",
+                  "No. Pelanggan",
+                  "ID Pelanggan",
+                  "Nama Pelanggan",
+                  "No. WhatsApp",
+                  "Tanggal & Waktu",
+                  "Status",
+                  "Keterangan Kegagalan",
+                ].map((heading) => (
+                  <th key={heading}>{heading}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={8} className="text-center py-16">
+                    <div className="flex flex-col items-center gap-3 text-[#64748b]">
+                      <Loader2 size={22} className="animate-spin text-[#4f46e5]" aria-hidden="true" />
+                      <span className="text-[13.5px]">Memuat riwayat pengiriman...</span>
+                    </div>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={8} className="text-center py-14">
-                      <div className="flex flex-col items-center gap-3">
-                        <div className="w-8 h-8 rounded-full border-[3px] border-slate-200 border-t-blue-500 animate-spin" />
-                        <span className="text-sm text-slate-400">
-                          Memuat riwayat pengiriman...
-                        </span>
-                      </div>
-                    </td>
-                  </tr>
-                ) : rows.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="text-center py-14">
-                      <div className="flex flex-col items-center gap-2 text-slate-400 px-4">
-                        <History size={34} className="text-slate-300" />
-                        <span className="text-sm font-medium text-slate-500">
-                          {hasActiveFilter
-                            ? "Tidak ada riwayat pengiriman yang sesuai filter"
-                            : "Belum ada catatan riwayat pengiriman"}
-                        </span>
-                        {hasActiveFilter && (
-                          <button
-                            type="button"
-                            onClick={handleResetFilter}
-                            className="mt-1 text-xs font-semibold text-blue-600 hover:text-blue-700 underline"
-                          >
-                            Reset filter pencarian
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  rows.map((item, idx) => (
-                    <tr
-                      key={item.id}
-                      className="border-b border-slate-100 last:border-none hover:bg-blue-50/40 transition-colors duration-150"
-                    >
-                      <td className="px-4 py-3">
-                        <span className="inline-flex items-center justify-center w-6 h-6 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-400">
-                          {(currentPage - 1) * currentLimit + idx + 1}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-[12px] text-slate-600 font-mono whitespace-nowrap">
-                        {formatDisplayValue(item.no_pelanggan)}
-                      </td>
-                      <td className="px-4 py-3 text-[12px] text-slate-500 font-mono whitespace-nowrap">
-                        {formatDisplayValue(item.id_pelanggan)}
-                      </td>
-                      <td className="px-4 py-3 text-[13px] font-semibold text-slate-900 whitespace-nowrap">
-                        {formatDisplayValue(item.nama)}
-                      </td>
-                      <td className="px-4 py-3 text-[12px] text-slate-600 font-mono whitespace-nowrap">
-                        {formatDisplayValue(item.hp)}
-                      </td>
-                      <td className="px-4 py-3 text-[12px] text-slate-500 whitespace-nowrap">
-                        {formatTanggalWaktu(item.tanggal)}
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        {item.status === "berhasil" ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-green-50 text-green-600 border border-green-200">
-                            <CheckCircle2 size={12} />
-                            Berhasil
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200">
-                            <XCircle size={12} />
-                            Gagal
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-[12px] text-slate-500 min-w-[200px]">
-                        {item.status === "gagal"
-                          ? formatDisplayValue(item.keterangan_gagal)
-                          : "-"}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination Footer */}
-          {!loading && totalData > 0 && (
-            <div className="flex items-center justify-between px-5 py-3.5 border-t border-slate-200 flex-wrap gap-3">
-              <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-xs text-slate-400">
-                  Menampilkan {startIndex}–{endIndex} dari{" "}
-                  {totalData.toLocaleString("id-ID")} data
-                </span>
-                <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                  <span>Per halaman:</span>
-                  <select
-                    aria-label="Jumlah data per halaman"
-                    value={limit}
-                    onChange={(e) => handleLimitChange(e.target.value)}
-                    className="px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-400 text-slate-700"
-                  >
-                    {LIMIT_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {totalPages > 1 && (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={!pagination.hasPrev}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                    aria-label="Halaman sebelumnya"
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-
-                  {getPageNumbers(currentPage, totalPages).map((p, idx) =>
-                    p === "..." ? (
-                      <span
-                        key={`ellipsis-${idx}`}
-                        className="px-1.5 text-xs text-slate-400 select-none"
-                      >
-                        ...
+              ) : rows.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="text-center py-16">
+                    <div className="flex flex-col items-center gap-2.5 px-4 text-[#64748b]">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f4f6fb] text-[#94a3b8]">
+                        <History size={22} aria-hidden="true" />
                       </span>
-                    ) : (
-                      <button
-                        type="button"
-                        key={p}
-                        onClick={() => setPage(p)}
-                        className={`w-7 h-7 flex items-center justify-center rounded-lg text-xs font-semibold border transition-colors ${
-                          p === currentPage
-                            ? "bg-blue-600 text-white border-blue-600"
-                            : "border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200"
-                        }`}
-                      >
-                        {p}
-                      </button>
-                    ),
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={!pagination.hasNext}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                    aria-label="Halaman berikutnya"
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
+                      <span className="text-[14px] font-medium text-[#334155]">
+                        {hasActiveFilter
+                          ? "Tidak ada riwayat pengiriman yang sesuai filter."
+                          : "Belum ada catatan riwayat pengiriman."}
+                      </span>
+                      {hasActiveFilter && (
+                        <button
+                          type="button"
+                          onClick={handleResetFilter}
+                          className="pm-btn pm-btn-soft pm-btn-sm mt-1"
+                        >
+                          Reset filter pencarian
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                rows.map((item, idx) => (
+                  <tr key={item.id}>
+                    <td>
+                      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-[#f4f6fb] px-1.5 font-mono text-[11.5px] font-medium text-[#64748b] tabular-nums">
+                        {(currentPage - 1) * currentLimit + idx + 1}
+                      </span>
+                    </td>
+                    <td className="font-mono text-[12.5px] font-medium text-[#111827] whitespace-nowrap tabular-nums">
+                      {formatDisplayValue(item.no_pelanggan)}
+                    </td>
+                    <td className="font-mono text-[12.5px] text-[#64748b] whitespace-nowrap tabular-nums">
+                      {formatDisplayValue(item.id_pelanggan)}
+                    </td>
+                    <td className="text-[13.5px] font-medium text-[#111827] whitespace-nowrap">
+                      {formatDisplayValue(item.nama)}
+                    </td>
+                    <td className="font-mono text-[12.5px] text-[#334155] whitespace-nowrap tabular-nums">
+                      {formatDisplayValue(item.hp)}
+                    </td>
+                    <td className="text-[12.5px] text-[#64748b] whitespace-nowrap tabular-nums">
+                      {formatTanggalWaktu(item.tanggal)}
+                    </td>
+                    <td className="whitespace-nowrap">
+                      <StatusBadge type="hasilWa" value={item.status} />
+                    </td>
+                    <td className="text-[12.5px] text-[#64748b] min-w-[200px]">
+                      {item.status === "gagal" ? formatDisplayValue(item.keterangan_gagal) : "-"}
+                    </td>
+                  </tr>
+                ))
               )}
-            </div>
-          )}
+            </tbody>
+          </table>
         </div>
-      </div>
-    </>
+
+        {/* Pagination Footer */}
+        {!loading && totalData > 0 && (
+          <PaginationBar
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalData}
+            startItem={startIndex}
+            endItem={endIndex}
+            onPageChange={setPage}
+            perPage={limit}
+            perPageOptions={LIMIT_OPTIONS}
+            onPerPageChange={handleLimitChange}
+          />
+        )}
+      </section>
+    </div>
   );
 }
 
