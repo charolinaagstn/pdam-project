@@ -31,7 +31,7 @@ export default function PaginationBar({
   perPage,
   perPageOptions,
   onPerPageChange,
-  perPageLabel = "Per halaman:",
+  perPageLabel = "Per halaman",
   suffixText = "",
 }) {
   const selectId = useId();
@@ -40,23 +40,21 @@ export default function PaginationBar({
   const pages = buildPageNumbers(currentPage, totalPages);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#dde1e7] bg-[#f7f8fa]/70 px-4 py-2.5 sm:px-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-[12px] text-[#525c6a] tabular-nums">
-          Menampilkan <strong className="text-[#1b2028] font-semibold">{startItem.toLocaleString("id-ID")}–{endItem.toLocaleString("id-ID")}</strong> dari{" "}
-          <strong className="text-[#1b2028] font-semibold">{totalItems.toLocaleString("id-ID")}</strong> data{suffixText}
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eef0f6] bg-[#f9fafc]/80 px-5 py-3.5 sm:px-6">
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="text-[12.5px] text-[#64748b] tabular-nums">
+          Menampilkan <strong className="font-semibold text-[#111827]">{startItem.toLocaleString("id-ID")}–{endItem.toLocaleString("id-ID")}</strong> dari{" "}
+          <strong className="font-semibold text-[#111827]">{totalItems.toLocaleString("id-ID")}</strong> data{suffixText}
         </span>
 
         {Array.isArray(perPageOptions) && perPageOptions.length > 0 && onPerPageChange && (
-          <div className="flex items-center gap-1.5 text-[12px] text-[#525c6a]">
-            <label htmlFor={selectId} className="text-[12px] text-[#525c6a]">
-              {perPageLabel}
-            </label>
+          <div className="flex items-center gap-2 text-[12.5px] text-[#64748b]">
+            <label htmlFor={selectId}>{perPageLabel}</label>
             <select
               id={selectId}
               value={perPage}
               onChange={(event) => onPerPageChange(Number(event.target.value))}
-              className="dt-perpage tabular-nums"
+              className="pm-perpage tabular-nums"
             >
               {perPageOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -69,13 +67,13 @@ export default function PaginationBar({
       </div>
 
       {totalPages > 1 && (
-        <nav aria-label="Navigasi halaman" className="flex items-center gap-1">
+        <nav aria-label="Navigasi halaman" className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             disabled={currentPage <= 1}
             aria-label="Halaman sebelumnya"
-            className="inline-flex h-8 min-w-8 items-center justify-center rounded-[4px] border border-[#c7cdd6] bg-white px-2 text-xs font-semibold text-[#374151] transition-colors hover:border-[#0f5499] hover:bg-[#ebf3fa] hover:text-[#0f5499] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f5499] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-[#d3d8e6] bg-white px-2 text-xs font-medium text-[#334155] transition-colors hover:border-[#c7d2fe] hover:bg-[#eef2ff] hover:text-[#3730a3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f46e5]/40 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
           >
             <ChevronLeft size={14} aria-hidden="true" />
           </button>
@@ -84,7 +82,7 @@ export default function PaginationBar({
             p === "..." ? (
               <span
                 key={`ellipsis-${idx}`}
-                className="px-1.5 text-xs text-[#5f6978] select-none"
+                className="px-1.5 text-xs text-[#6b7280] select-none"
                 aria-hidden="true"
               >
                 …
@@ -96,10 +94,10 @@ export default function PaginationBar({
                 onClick={() => onPageChange(p)}
                 aria-label={`Halaman ${p}`}
                 aria-current={p === currentPage ? "page" : undefined}
-                className={`inline-flex h-8 min-w-8 items-center justify-center rounded-[4px] border px-2 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f5499] cursor-pointer ${
+                className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-xs font-medium tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f46e5]/40 cursor-pointer ${
                   p === currentPage
-                    ? "border-[#0f5499] bg-[#0f5499] text-white"
-                    : "border-[#c7cdd6] bg-white text-[#374151] hover:border-[#0f5499] hover:bg-[#ebf3fa] hover:text-[#0f5499]"
+                    ? "border-[#4f46e5] bg-[#4f46e5] text-white shadow-xs"
+                    : "border-[#d3d8e6] bg-white text-[#334155] hover:border-[#c7d2fe] hover:bg-[#eef2ff] hover:text-[#3730a3]"
                 }`}
               >
                 {p}
@@ -112,7 +110,7 @@ export default function PaginationBar({
             onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage >= totalPages}
             aria-label="Halaman berikutnya"
-            className="inline-flex h-8 min-w-8 items-center justify-center rounded-[4px] border border-[#c7cdd6] bg-white px-2 text-xs font-semibold text-[#374151] transition-colors hover:border-[#0f5499] hover:bg-[#ebf3fa] hover:text-[#0f5499] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f5499] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-[#d3d8e6] bg-white px-2 text-xs font-medium text-[#334155] transition-colors hover:border-[#c7d2fe] hover:bg-[#eef2ff] hover:text-[#3730a3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f46e5]/40 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
           >
             <ChevronRight size={14} aria-hidden="true" />
           </button>

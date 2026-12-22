@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
@@ -18,9 +18,9 @@ const KoneksiWhatsApp = lazy(() => import("./pages/KoneksiWhatsApp"));
 
 function RouteFallback() {
   return (
-    <div className="page-content flex min-h-[260px] items-center justify-center">
-      <div className="inline-flex items-center gap-2.5 rounded-[6px] border border-[#dde1e7] bg-white px-4 py-2.5 text-[13px] font-medium text-[#525c6a] shadow-[var(--f2-shadow-2)]">
-        <Loader2 size={16} className="animate-spin text-[#0f5499]" aria-hidden="true" />
+    <div className="page-content flex min-h-[280px] items-center justify-center">
+      <div className="inline-flex items-center gap-2.5 rounded-full border border-[#e6e9f2] bg-white px-5 py-2.5 text-[13px] font-medium text-[#64748b] shadow-[var(--pm-shadow-card)]">
+        <Loader2 size={15} className="animate-spin text-[#4f46e5]" aria-hidden="true" />
         Memuat halaman...
       </div>
     </div>
@@ -31,6 +31,7 @@ function ProtectedLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const menuButtonRef = useRef(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (!mobileNavigationOpen) return undefined;
@@ -76,7 +77,7 @@ function ProtectedLayout() {
 
   return (
     <div className="app-shell">
-      <a href="#main-content" className="f2-skip-link">
+      <a href="#main-content" className="pm-skip-link">
         Loncat ke konten utama
       </a>
 
@@ -94,7 +95,7 @@ function ProtectedLayout() {
           navigationOpen={mobileNavigationOpen}
           menuButtonRef={menuButtonRef}
         />
-        <main id="main-content" className="min-w-0">
+        <main id="main-content" key={pathname} className="min-w-0">
           <PageHeader />
           <Suspense fallback={<RouteFallback />}>
             <Outlet />

@@ -77,37 +77,40 @@ export default function DataTable({
   };
 
   return (
-    <div className={embedded ? "" : "dt-card"}>
-      <div className="dt-header">
+    <div className={embedded ? "" : "pm-card overflow-hidden"}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eef0f6] px-5 py-4 sm:px-6">
         {hideTitle ? (
-          <div className="text-[12px] font-medium text-[#525c6a] tabular-nums">
-            <strong className="text-[#1b2028]">{totalRows.toLocaleString("id-ID")}</strong> record ditemukan
+          <div className="text-[13px] text-[#64748b] tabular-nums">
+            <strong className="font-semibold text-[#111827]">{totalRows.toLocaleString("id-ID")}</strong> data ditemukan
           </div>
         ) : (
           <div className="flex items-center gap-2.5">
-            <h3 className="dt-title">{title}</h3>
-            <span className="rounded-[4px] border border-[#dde1e7] bg-[#f7f8fa] px-2 py-0.5 text-[11px] font-semibold text-[#525c6a] tabular-nums">
+            <h3 className="text-[15px] font-semibold text-[#111827]">{title}</h3>
+            <span className="rounded-full bg-[#eff1f7] px-2.5 py-0.5 text-[11.5px] font-medium text-[#475569] tabular-nums">
               {totalRows.toLocaleString("id-ID")}
             </span>
           </div>
         )}
-        <div className="dt-toolbar">
-          <div className="dt-search">
-            <Search size={14} className="dt-search-icon" aria-hidden="true" />
-            <input
-              type="text"
-              aria-label={searchPlaceholder}
-              value={search}
-              onChange={(e) => handleSearch(e.target.value)}
-              placeholder={searchPlaceholder}
-              className="dt-search-input"
-            />
-          </div>
+
+        <div className="relative w-full sm:w-72">
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b7280]"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            aria-label={searchPlaceholder}
+            value={search}
+            onChange={(e) => handleSearch(e.target.value)}
+            placeholder={searchPlaceholder}
+            className="pm-input min-h-[38px] pl-10"
+          />
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="dt-table">
+        <table className="pm-table">
           <thead>
             <tr>
               {columns.map((col) => {
@@ -125,22 +128,22 @@ export default function DataTable({
                   <th
                     key={col.key}
                     aria-sort={ariaSort}
-                    className={`dt-th ${canSort ? "dt-th-sortable" : ""} ${col.thClass || ""}`}
+                    className={col.thClass || ""}
                     style={col.width ? { width: col.width } : {}}
                   >
                     {canSort ? (
                       <button
                         type="button"
                         onClick={() => toggleSort(col.key)}
-                        className="dt-sort-btn"
+                        className="pm-sort-btn"
                       >
                         <span>{col.label}</span>
-                        <span className="dt-sort-icon" aria-hidden="true">
+                        <span className="inline-flex items-center text-[#94a3b8]" aria-hidden="true">
                           {isSorted ? (
                             sort.dir === "asc" ? (
-                              <ChevronUp size={13} className="text-[#0f5499]" />
+                              <ChevronUp size={13} className="text-[#4f46e5]" />
                             ) : (
-                              <ChevronDown size={13} className="text-[#0f5499]" />
+                              <ChevronDown size={13} className="text-[#4f46e5]" />
                             )
                           ) : (
                             <ChevronsUpDown size={13} />
@@ -159,18 +162,18 @@ export default function DataTable({
           <tbody>
             {pageData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="dt-empty">
-                  <div className="dt-empty-inner">
-                    {emptyIcon || <Inbox size={28} className="text-[#8a94a6]" aria-hidden="true" />}
-                    <span>{search ? "Tidak ditemukan data yang cocok" : emptyText}</span>
+                <td colSpan={columns.length} className="px-6 py-12 text-center">
+                  <div className="flex flex-col items-center gap-2 text-[#64748b] text-[13.5px]">
+                    {emptyIcon || <Inbox size={28} className="text-[#94a3b8]" aria-hidden="true" />}
+                    <span>{search ? "Tidak ada data yang cocok" : emptyText}</span>
                   </div>
                 </td>
               </tr>
             ) : (
               pageData.map((row, idx) => (
-                <tr key={row.id ?? idx} className="dt-row">
+                <tr key={row.id ?? idx}>
                   {columns.map((col) => (
-                    <td key={col.key} className={`dt-td ${col.tdClass || ""}`}>
+                    <td key={col.key} className={col.tdClass || ""}>
                       {col.render ? col.render(row, start + idx) : row[col.key]}
                     </td>
                   ))}

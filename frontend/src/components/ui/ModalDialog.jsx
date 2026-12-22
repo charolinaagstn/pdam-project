@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { gsap, useGSAP, prefersReducedMotion, MOTION_EASE } from "../../utils/motion";
 
 export default function ModalDialog({
   titleId,
@@ -11,7 +12,36 @@ export default function ModalDialog({
   zIndexClass = "z-[200]",
   children,
 }) {
+  const overlayRef = useRef(null);
   const panelRef = useRef(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      if (overlayRef.current) {
+        gsap.fromTo(
+          overlayRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.2, ease: MOTION_EASE },
+        );
+      }
+      if (panelRef.current) {
+        gsap.fromTo(
+          panelRef.current,
+          { opacity: 0, scale: 0.96, y: 12 },
+          {
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            duration: 0.28,
+            ease: MOTION_EASE,
+            clearProps: "transform",
+          },
+        );
+      }
+    },
+    { scope: overlayRef },
+  );
 
   useEffect(() => {
     const previousFocused = document.activeElement;
@@ -51,7 +81,8 @@ export default function ModalDialog({
 
   return (
     <div
-      className={`fixed inset-0 ${zIndexClass} flex items-center justify-center bg-[#101828]/48 p-4 backdrop-blur-[2px] animate-[f2-fade-in_160ms_ease]`}
+      ref={overlayRef}
+      className={`fixed inset-0 ${zIndexClass} flex items-center justify-center bg-[#0f172a]/36 p-4 backdrop-blur-[4px]`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !disableClose) {
           onClose();
@@ -63,13 +94,13 @@ export default function ModalDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`flex w-full ${maxWidthClass} max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-[10px] border border-[#c7cdd6] bg-white shadow-[var(--f2-shadow-64)]`}
+        className={`flex w-full ${maxWidthClass} max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-[20px] border border-[#e6e9f2] bg-white shadow-[var(--pm-shadow-modal)]`}
       >
         {title && (
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#dde1e7] bg-[#f7f8fa] px-5 py-3.5 sm:px-6">
-            <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#eef0f6] px-6 py-4">
+            <div className="flex min-w-0 items-center gap-3">
               {icon}
-              <h3 id={titleId} className="truncate text-[15px] font-bold text-[#1b2028] tracking-tight">
+              <h3 id={titleId} className="truncate text-[16px] font-semibold tracking-tight text-[#111827]">
                 {title}
               </h3>
             </div>
@@ -78,7 +109,7 @@ export default function ModalDialog({
               onClick={onClose}
               disabled={disableClose}
               aria-label="Tutup dialog"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-transparent text-[#525c6a] transition-colors hover:bg-[#e6e9ee] hover:text-[#1b2028] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f5499] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#64748b] transition-colors hover:bg-[#eff1f7] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4f46e5]/40 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             >
               <X size={16} aria-hidden="true" />
             </button>

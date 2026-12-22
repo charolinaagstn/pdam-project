@@ -1,10 +1,11 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPelanggan, hapusSemuaData, tambahKeTindakLanjut } from "../services/api";
 import UploadSection from "../components/UploadSection";
 import PelangganTable from "../components/PelangganTable";
 import ModalDialog from "../components/ui/ModalDialog";
 import MessageBar from "../components/ui/MessageBar";
+import { usePageMotion } from "../utils/motion";
 import { Loader2, ShieldAlert, Trash2 } from "lucide-react";
 
 function HapusModal({ totalData, onConfirm, onCancel, deleting }) {
@@ -17,26 +18,26 @@ function HapusModal({ totalData, onConfirm, onCancel, deleting }) {
       titleId="hapus-pelanggan-title"
       title="Hapus Data Pelanggan Aktif"
       icon={
-        <div className="w-8 h-8 bg-[#fdf1f1] border border-[#f2b6b8] rounded-[4px] flex items-center justify-center shrink-0">
-          <ShieldAlert size={16} className="text-[#a4161a]" aria-hidden="true" />
+        <div className="w-9 h-9 bg-[#fff1f2] border border-[#fecdd3] rounded-xl flex items-center justify-center shrink-0">
+          <ShieldAlert size={17} className="text-[#e11d48]" aria-hidden="true" />
         </div>
       }
       onClose={onCancel}
       disableClose={deleting}
       maxWidthClass="max-w-md"
     >
-      <div className="px-5 py-5 sm:px-6 space-y-4">
-        <p className="text-[13px] text-[#374151] leading-relaxed">
+      <div className="p-6 space-y-4">
+        <p className="text-[13.5px] text-[#475569] leading-relaxed">
           Anda akan menghapus{" "}
-          <strong className="text-[#a4161a] tabular-nums">
+          <strong className="text-[#be123c] tabular-nums">
             {totalData.toLocaleString("id-ID")} data pelanggan aktif
           </strong>
-          . Riwayat pengiriman WhatsApp sebelumnya tetap tersimpan permanen dan tidak ikut terhapus. Tindakan ini tidak dapat dibatalkan.
+          . Riwayat pengiriman WhatsApp tetap tersimpan dan tidak ikut terhapus. Tindakan ini tidak dapat dibatalkan.
         </p>
 
-        <div className="p-3.5 bg-[#fdf1f1] border border-[#f2b6b8] border-l-[3px] border-l-[#c50f1f] rounded-[4px]">
-          <label htmlFor="hapus-konfirmasi-input" className="f2-label text-[#6d1013] mb-2">
-            Ketik <code className="font-mono bg-white border border-[#f2b6b8] px-1.5 py-0.5 rounded-[3px]">{KATA_KUNCI}</code> untuk konfirmasi:
+        <div className="rounded-xl border border-[#fecdd3] bg-[#fff1f2] p-4">
+          <label htmlFor="hapus-konfirmasi-input" className="pm-label text-[#881337] mb-2">
+            Ketik <code className="font-mono bg-white border border-[#fecdd3] px-1.5 py-0.5 rounded-md">{KATA_KUNCI}</code> untuk konfirmasi
           </label>
           <input
             id="hapus-konfirmasi-input"
@@ -44,19 +45,19 @@ function HapusModal({ totalData, onConfirm, onCancel, deleting }) {
             value={verifikasi}
             onChange={(e) => setVerifikasi(e.target.value)}
             placeholder="Ketik frase konfirmasi di sini"
-            className="f2-control border-[#c50f1f]/60"
+            className="pm-input"
             disabled={deleting}
             autoFocus
           />
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2.5 border-t border-[#dde1e7] bg-[#f7f8fa] px-5 py-3.5 sm:px-6">
+      <div className="flex items-center justify-end gap-2.5 border-t border-[#eef0f6] bg-[#f9fafc] px-6 py-4">
         <button
           type="button"
           onClick={onCancel}
           disabled={deleting}
-          className="f2-btn f2-btn-secondary"
+          className="pm-btn pm-btn-secondary"
         >
           Batal
         </button>
@@ -64,7 +65,7 @@ function HapusModal({ totalData, onConfirm, onCancel, deleting }) {
           type="button"
           onClick={onConfirm}
           disabled={!valid || deleting}
-          className={`f2-btn ${!valid || deleting ? "f2-btn-secondary" : "f2-btn-danger"}`}
+          className={`pm-btn ${!valid || deleting ? "pm-btn-secondary" : "pm-btn-danger"}`}
         >
           {deleting ? (
             <>
@@ -74,7 +75,7 @@ function HapusModal({ totalData, onConfirm, onCancel, deleting }) {
           ) : (
             <>
               <Trash2 size={14} aria-hidden="true" />
-              Ya, Hapus Semua
+              Hapus Semua
             </>
           )}
         </button>
@@ -85,6 +86,7 @@ function HapusModal({ totalData, onConfirm, onCancel, deleting }) {
 
 function Pelanggan() {
   const navigate = useNavigate();
+  const pageRef = useRef(null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -110,6 +112,8 @@ function Pelanggan() {
     fetchData();
   }, [fetchData]);
 
+  usePageMotion(pageRef, { key: "pelanggan" });
+
   const handleHapus = async () => {
     setDeleting(true);
     try {
@@ -131,22 +135,21 @@ function Pelanggan() {
       if (res?.data?.id) {
         navigate(`/tindak-lanjut/${res.data.id}`);
       } else {
-        setActionMessage({ type: "error", text: "Pelanggan belum dapat ditambahkan ke pemantauan." });
+        setActionMessage({ type: "error", text: "Pelanggan belum dapat ditambahkan ke tindak lanjut." });
       }
     } catch (err) {
       console.error("Gagal memasukkan ke tindak lanjut:", err);
-      setActionMessage({ type: "error", text: err.message || "Gagal menambahkan pelanggan ke pemantauan." });
+      setActionMessage({ type: "error", text: err.message || "Gagal menambahkan pelanggan ke tindak lanjut." });
     }
   };
 
   return (
     <>
-      <div className="page-content">
+      <div ref={pageRef} className="page-content space-y-6">
         <UploadSection onUploadSuccess={fetchData} />
         {actionMessage && (
           <MessageBar
             tone={actionMessage.type === "success" ? "success" : "danger"}
-            className="mb-4"
             onDismiss={() => setActionMessage(null)}
           >
             {actionMessage.text}

@@ -10,11 +10,10 @@ import {
   Cell,
 } from "recharts";
 
-/* Warna batang chart sesuai jumlah bulan tunggakan (Fluent 2 AA+ ramp) */
 const WARNA = {
-  1: { batang: "#0f5499", lembut: "#ecf3fa", border: "#b8d2ec", teks: "#0f5499" },
-  2: { batang: "#c87000", lembut: "#fff6e5", border: "#f5ce87", teks: "#8a4b00" },
-  3: { batang: "#c50f1f", lembut: "#fdf1f1", border: "#f2b6b8", teks: "#a4161a" },
+  1: { batang: "#6366f1", lembut: "#eef2ff", border: "#c7d2fe", teks: "#4338ca" },
+  2: { batang: "#f59e0b", lembut: "#fffbeb", border: "#fde68a", teks: "#92400e" },
+  3: { batang: "#f43f5e", lembut: "#fff1f2", border: "#fecdd3", teks: "#be123c" },
 };
 
 const LIMIT_OPTIONS = [10, 20, 50];
@@ -27,20 +26,20 @@ const TooltipKustom = ({ active, payload }) => {
   const hasBulan = d.bulan !== null && d.bulan !== undefined;
   return (
     <div
-      className="rounded-[6px] border border-[#c7cdd6] bg-white px-3 py-2.5 shadow-[var(--f2-shadow-16)]"
+      className="rounded-xl border border-[#e6e9f2] bg-white px-3.5 py-3 shadow-[var(--pm-shadow-popover)]"
       style={{ maxWidth: 250 }}
     >
-      <div className="text-[12px] font-semibold text-[#1b2028] leading-snug mb-1">
+      <div className="text-[12.5px] font-semibold text-[#111827] leading-snug mb-1">
         {d.fullNama}
       </div>
       <div
-        className="text-[15px] font-bold tabular-nums"
-        style={{ color: hasTotal ? w.teks : "#525c6a" }}
+        className="text-[16px] font-semibold tabular-nums"
+        style={{ color: hasTotal ? w.teks : "#64748b" }}
       >
-        {hasTotal ? `Rp ${Number(d.total).toLocaleString("id-ID")}` : "Data belum tersedia"}
+        {hasTotal ? `Rp ${Number(d.total).toLocaleString("id-ID")}` : "Belum tersedia"}
       </div>
       <div
-        className="mt-1.5 inline-block rounded-[4px] border px-2 py-0.5 text-[11px] font-semibold"
+        className="mt-2 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
         style={{ background: w.lembut, borderColor: w.border, color: w.teks }}
       >
         {hasBulan ? `${d.bulan} bulan tunggakan` : "Bulan belum tersedia"}
@@ -85,24 +84,24 @@ export default function TunggakanChart({ data }) {
   }));
 
   const fontSize = count > 30 ? 10 : count > 15 ? 11 : 12;
-  const angle = count > 15 ? -35 : 0;
-  const xHeight = count > 15 ? 58 : 30;
+  const angle = count > 15 ? -32 : 0;
+  const xHeight = count > 15 ? 56 : 32;
   const textAnchor = count > 15 ? "end" : "middle";
 
   return (
-    <div className="f2-panel overflow-hidden">
-      <div className="f2-panel-header">
+    <div className="pm-card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eef0f6] px-6 py-5">
         <div>
-          <h3 className="text-[14px] font-bold text-[#1b2028]">
-            Statistik Total Tunggakan
+          <h3 className="text-[15px] font-semibold text-[#111827] tracking-tight">
+            Peringkat Total Tunggakan
           </h3>
-          <p className="mt-0.5 text-[12px] text-[#525c6a] tabular-nums">
-            Menampilkan {count} dari {data.length.toLocaleString("id-ID")} pelanggan (diurutkan tertinggi)
+          <p className="mt-0.5 text-[12.5px] text-[#64748b] tabular-nums">
+            {count} dari {data.length.toLocaleString("id-ID")} pelanggan tertinggi
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#374151]">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#475569]">
             {[
               [WARNA[1].batang, "1 Bulan"],
               [WARNA[2].batang, "2 Bulan"],
@@ -110,7 +109,7 @@ export default function TunggakanChart({ data }) {
             ].map(([c, l]) => (
               <span key={l} className="inline-flex items-center gap-1.5 font-medium">
                 <span
-                  className="inline-block h-2.5 w-2.5 rounded-[2px]"
+                  className="inline-block h-2.5 w-2.5 rounded-full"
                   style={{ background: c }}
                   aria-hidden="true"
                 />
@@ -120,7 +119,7 @@ export default function TunggakanChart({ data }) {
           </div>
 
           <div
-            className="f2-segmented"
+            className="pm-tabs"
             role="group"
             aria-label="Jumlah pelanggan teratas pada grafik"
           >
@@ -130,7 +129,7 @@ export default function TunggakanChart({ data }) {
                 type="button"
                 aria-pressed={limit === n}
                 onClick={() => setLimit(n)}
-                className="f2-segmented-btn tabular-nums"
+                className="pm-tab min-h-[30px] px-3 text-[12px] tabular-nums"
               >
                 Top {n}
               </button>
@@ -139,14 +138,14 @@ export default function TunggakanChart({ data }) {
         </div>
       </div>
 
-      <div className="px-3 pb-4 pt-5 sm:px-5" style={{ width: "100%", height: 310 }}>
+      <div className="px-4 pb-6 pt-6 sm:px-6" style={{ width: "100%", height: 316 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData} margin={{ top: 8, right: 12, bottom: 6, left: 6 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e4e7ec" vertical={false} />
+          <BarChart data={chartData} margin={{ top: 8, right: 12, bottom: 8, left: 4 }}>
+            <CartesianGrid strokeDasharray="3 4" stroke="#eef0f6" vertical={false} />
             <XAxis
               dataKey="nama"
-              tick={{ fill: "#374151", fontSize, fontFamily: "var(--font-utama)" }}
-              axisLine={{ stroke: "#c7cdd6" }}
+              tick={{ fill: "#64748b", fontSize, fontFamily: "var(--font-sans)" }}
+              axisLine={{ stroke: "#e6e9f2" }}
               tickLine={false}
               interval="preserveStartEnd"
               minTickGap={6}
@@ -156,13 +155,13 @@ export default function TunggakanChart({ data }) {
             />
             <YAxis
               tickFormatter={formatSumbuY}
-              tick={{ fill: "#525c6a", fontSize: 11, fontFamily: "var(--font-utama)" }}
+              tick={{ fill: "#64748b", fontSize: 11.5, fontFamily: "var(--font-sans)" }}
               axisLine={false}
               tickLine={false}
-              width={56}
+              width={58}
             />
-            <Tooltip content={<TooltipKustom />} cursor={{ fill: "rgba(15, 84, 153, 0.06)" }} />
-            <Bar dataKey="total" radius={[3, 3, 0, 0]} maxBarSize={44} isAnimationActive={false}>
+            <Tooltip content={<TooltipKustom />} cursor={{ fill: "rgba(99, 102, 241, 0.06)" }} />
+            <Bar dataKey="total" radius={[6, 6, 0, 0]} maxBarSize={42} isAnimationActive={false}>
               {chartData.map((entry, i) => {
                 const w = WARNA[entry.bulan] || WARNA[3];
                 return <Cell key={i} fill={w.batang} />;

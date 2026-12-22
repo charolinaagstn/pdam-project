@@ -1,16 +1,5 @@
 import { CalendarDays, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { useLocation } from "react-router-dom";
 import { Show, SignInButton, SignUpButton, UserButton, useUser } from "@clerk/react";
-
-const SECTION_LABELS = [
-  { match: (p) => p === "/", label: "Ringkasan Operasional" },
-  { match: (p) => p === "/pelanggan", label: "Data Pelanggan" },
-  { match: (p) => p === "/kirim", label: "Pengiriman Himbauan" },
-  { match: (p) => p === "/koneksi-whatsapp", label: "Koneksi WhatsApp" },
-  { match: (p) => p === "/riwayat", label: "Riwayat Pengiriman" },
-  { match: (p) => p === "/tindak-lanjut", label: "Tindak Lanjut Pelanggan" },
-  { match: (p) => /^\/tindak-lanjut\/[^/]+$/.test(p), label: "Detail Tindak Lanjut" },
-];
 
 export default function Header({
   collapsed = false,
@@ -20,7 +9,6 @@ export default function Header({
   menuButtonRef,
 }) {
   const { user } = useUser();
-  const { pathname } = useLocation();
   const now = new Date();
   const today = now.toLocaleDateString("id-ID", {
     weekday: "long",
@@ -39,25 +27,24 @@ export default function Header({
     user?.username ||
     user?.primaryEmailAddress?.emailAddress ||
     "Admin";
-  const currentSection = SECTION_LABELS.find(({ match }) => match(pathname))?.label || "Monitoring";
 
   return (
-    <header className="f2-topbar">
-      <div className="f2-topbar-inner">
-        <div className="f2-topbar-leading">
+    <header className="pm-topbar">
+      <div className="pm-topbar-inner">
+        <div className="pm-topbar-left">
           {onToggleCollapsed && (
             <button
               type="button"
-              className="f2-rail-toggle"
+              className="pm-icon-btn pm-rail-toggle"
               onClick={onToggleCollapsed}
               aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
               aria-expanded={!collapsed}
               title={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
             >
               {collapsed ? (
-                <PanelLeftOpen size={17} aria-hidden="true" />
+                <PanelLeftOpen size={18} strokeWidth={1.8} aria-hidden="true" />
               ) : (
-                <PanelLeftClose size={17} aria-hidden="true" />
+                <PanelLeftClose size={18} strokeWidth={1.8} aria-hidden="true" />
               )}
             </button>
           )}
@@ -65,40 +52,36 @@ export default function Header({
           <button
             ref={menuButtonRef}
             type="button"
-            className="mobile-menu-button"
+            className="pm-icon-btn mobile-menu-button"
             onClick={onOpenNavigation}
             aria-label="Buka menu navigasi"
             aria-expanded={navigationOpen}
             aria-controls="mobile-navigation"
           >
-            <Menu size={19} aria-hidden="true" />
+            <Menu size={20} strokeWidth={1.8} aria-hidden="true" />
           </button>
 
-          <div className="f2-topbar-context">
-            <span className="f2-topbar-org">Tirta Musi KM IV</span>
-            <span className="f2-topbar-sep" aria-hidden="true">/</span>
-            <span className="f2-topbar-section">{currentSection}</span>
-          </div>
+          <span className="pm-topbar-unit text-[13px] font-medium text-[#64748b] whitespace-nowrap">
+            Perumda Tirta Musi · Unit KM IV
+          </span>
         </div>
 
-        <div className="f2-topbar-trailing">
-          <div className="f2-topbar-date" role="group" aria-label={`Tanggal hari ini, ${today}`}>
-            <CalendarDays size={14} className="shrink-0 text-[#525c6a]" aria-hidden="true" />
-            <span className="f2-topbar-date-full">{today}</span>
-            <span className="f2-topbar-date-short" aria-hidden="true">{todayShort}</span>
+        <div className="pm-topbar-right">
+          <div className="pm-topbar-date" role="group" aria-label={`Tanggal hari ini, ${today}`}>
+            <CalendarDays size={14} className="shrink-0 text-[#64748b]" aria-hidden="true" />
+            <span className="pm-date-full">{today}</span>
+            <span className="pm-date-short" aria-hidden="true">{todayShort}</span>
           </div>
-
-          <span className="f2-topbar-divider" aria-hidden="true" />
 
           <Show when="signed-out">
             <div className="flex items-center gap-2">
               <SignInButton mode="redirect">
-                <button type="button" className="f2-btn f2-btn-secondary f2-btn-sm">
+                <button type="button" className="pm-btn pm-btn-secondary pm-btn-sm">
                   Masuk
                 </button>
               </SignInButton>
               <SignUpButton mode="redirect">
-                <button type="button" className="f2-btn f2-btn-primary f2-btn-sm">
+                <button type="button" className="pm-btn pm-btn-primary pm-btn-sm">
                   Daftar
                 </button>
               </SignUpButton>
@@ -106,13 +89,13 @@ export default function Header({
           </Show>
 
           <Show when="signed-in">
-            <div className="f2-topbar-persona" role="group" aria-label={`Akun ${userName}, Admin`}>
-              <div className="f2-persona-copy">
-                <span className="f2-persona-name" title={userName}>{userName}</span>
-                <span className="f2-persona-role">Administrator</span>
+            <div className="pm-account" role="group" aria-label={`Akun ${userName}, Admin`}>
+              <div className="pm-account-meta">
+                <span className="pm-account-name" title={userName}>{userName}</span>
+                <span className="pm-account-role">Admin</span>
               </div>
               <UserButton
-                appearance={{ elements: { avatarBox: "w-8 h-8 rounded-[6px]" } }}
+                appearance={{ elements: { avatarBox: "w-9 h-9 rounded-full" } }}
               />
             </div>
           </Show>

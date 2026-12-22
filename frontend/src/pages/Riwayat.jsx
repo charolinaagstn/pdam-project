@@ -1,5 +1,6 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { getRiwayat, eksporLaporanExcel } from "../services/api";
+import { usePageMotion } from "../utils/motion";
 import StatusBadge from "../components/ui/StatusBadge";
 import PaginationBar from "../components/ui/PaginationBar";
 import MessageBar from "../components/ui/MessageBar";
@@ -39,6 +40,7 @@ function formatTanggalWaktu(value) {
 }
 
 function Riwayat() {
+  const scopeRef = useRef(null);
   const [rows, setRows] = useState([]);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -60,6 +62,8 @@ function Riwayat() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
+
+  usePageMotion(scopeRef, { key: "riwayat" });
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -167,82 +171,86 @@ function Riwayat() {
   const endIndex = Math.min(currentPage * currentLimit, totalData);
 
   return (
-    <div className="page-content">
-      <section className="f2-panel overflow-hidden w-full" aria-labelledby="riwayat-panel-title">
-        {/* Command Bar Header */}
-        <div className="f2-panel-header">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#b8d2ec] bg-[#ebf3fa] text-[#0f5499]">
-              <History size={14} aria-hidden="true" />
+    <div ref={scopeRef} className="page-content">
+      <section
+        data-anim="panel"
+        className="pm-card overflow-hidden w-full"
+        aria-labelledby="riwayat-panel-title"
+      >
+        {/* Card Header */}
+        <div className="pm-card-header">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[#c7d2fe] bg-[#eef2ff] text-[#4f46e5]">
+              <History size={16} aria-hidden="true" />
             </span>
             <div>
-              <h2 id="riwayat-panel-title" className="text-[14px] font-bold text-[#1b2028]">
-                Catatan Percobaan Pengiriman
+              <h2 id="riwayat-panel-title" className="text-[15.5px] font-semibold tracking-tight text-[#111827]">
+                Daftar Pengiriman
               </h2>
-              <p className="text-[11.5px] text-[#525c6a] tabular-nums">
+              <p className="mt-0.5 text-[12.5px] text-[#64748b] tabular-nums">
                 Total catatan:{" "}
-                <strong className="text-[#1b2028]">
+                <strong className="font-semibold text-[#111827]">
                   {loading ? "…" : totalData.toLocaleString("id-ID")}
                 </strong>
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handleEksporExcel}
               disabled={exporting || loading}
-              className="f2-btn f2-btn-primary f2-btn-sm"
+              className="pm-btn pm-btn-primary pm-btn-sm"
             >
-              <Download size={13} aria-hidden="true" />
+              <Download size={14} aria-hidden="true" />
               {exporting ? "Mengekspor..." : "Ekspor Excel"}
             </button>
             <button
               type="button"
               onClick={fetchRiwayat}
               disabled={loading}
-              className="f2-btn f2-btn-secondary f2-btn-sm"
+              className="pm-btn pm-btn-secondary pm-btn-sm"
             >
-              <RefreshCw size={13} className={loading ? "animate-spin" : ""} aria-hidden="true" />
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} aria-hidden="true" />
               Muat Ulang
             </button>
           </div>
         </div>
 
         {/* Filter Toolbar */}
-        <div className="border-b border-[#dde1e7] bg-[#f7f8fa] px-4 py-3.5 sm:px-5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-4">
-              <label htmlFor="riwayat-search" className="f2-label-caps">
+        <div className="border-b border-[#eef0f6] bg-[#f9fafc] px-5 py-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+            <div className="sm:col-span-2 lg:col-span-4">
+              <label htmlFor="riwayat-search" className="pm-label">
                 Cari Pelanggan
               </label>
               <div className="relative">
                 <Search
-                  size={14}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#5f6978]"
+                  size={15}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748b]"
                   aria-hidden="true"
                 />
                 <input
                   id="riwayat-search"
                   type="text"
-                  placeholder="No. pelanggan, ID pelanggan, atau nama..."
+                  placeholder="No. pelanggan, ID, atau nama..."
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  className="f2-control pl-9"
+                  className="pm-input pl-10"
                 />
               </div>
             </div>
 
             <div className="lg:col-span-2">
-              <label htmlFor="riwayat-status" className="f2-label-caps">
+              <label htmlFor="riwayat-status" className="pm-label">
                 Status
               </label>
               <select
                 id="riwayat-status"
                 value={status}
                 onChange={(e) => handleStatusChange(e.target.value)}
-                className="f2-control"
+                className="pm-input"
               >
                 <option value="semua">Semua Status</option>
                 <option value="berhasil">Berhasil</option>
@@ -251,7 +259,7 @@ function Riwayat() {
             </div>
 
             <div className="lg:col-span-2">
-              <label htmlFor="riwayat-tgl-mulai" className="f2-label-caps">
+              <label htmlFor="riwayat-tgl-mulai" className="pm-label">
                 Tanggal Mulai
               </label>
               <input
@@ -259,12 +267,12 @@ function Riwayat() {
                 type="date"
                 value={tanggalMulai}
                 onChange={(e) => handleTanggalMulaiChange(e.target.value)}
-                className="f2-control"
+                className="pm-input text-[12.5px]"
               />
             </div>
 
             <div className="lg:col-span-2">
-              <label htmlFor="riwayat-tgl-akhir" className="f2-label-caps">
+              <label htmlFor="riwayat-tgl-akhir" className="pm-label">
                 Tanggal Akhir
               </label>
               <input
@@ -272,18 +280,18 @@ function Riwayat() {
                 type="date"
                 value={tanggalAkhir}
                 onChange={(e) => handleTanggalAkhirChange(e.target.value)}
-                className="f2-control"
+                className="pm-input text-[12.5px]"
               />
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="sm:col-span-2 lg:col-span-2">
               <button
                 type="button"
                 onClick={handleResetFilter}
                 disabled={!hasActiveFilter}
-                className="w-full f2-btn f2-btn-secondary"
+                className="pm-btn pm-btn-secondary w-full"
               >
-                <RotateCcw size={13} aria-hidden="true" />
+                <RotateCcw size={14} aria-hidden="true" />
                 Reset Filter
               </button>
             </div>
@@ -292,11 +300,15 @@ function Riwayat() {
 
         {/* Error Banner */}
         {error && (
-          <div className="p-4 pb-0 sm:px-5">
+          <div className="px-5 pt-4 sm:px-6">
             <MessageBar
               tone="danger"
               actions={
-                <button type="button" onClick={fetchRiwayat} className="f2-btn f2-btn-secondary f2-btn-sm">
+                <button
+                  type="button"
+                  onClick={fetchRiwayat}
+                  className="pm-btn pm-btn-secondary pm-btn-sm"
+                >
                   Coba Lagi
                 </button>
               }
@@ -308,40 +320,48 @@ function Riwayat() {
 
         {/* Mobile record cards (all 8 fields retained) */}
         {!loading && rows.length > 0 && (
-          <div className="divide-y divide-[#e9ecf0] sm:hidden">
+          <div className="divide-y divide-[#eef0f6] sm:hidden">
             {rows.map((item, idx) => (
-              <article key={item.id} className="p-4">
+              <article key={item.id} className="p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="break-words text-[13.5px] font-semibold text-[#1b2028]">
+                    <h3 className="break-words text-[14px] font-semibold text-[#111827]">
                       {formatDisplayValue(item.nama)}
                     </h3>
-                    <p className="mt-0.5 break-all font-mono text-[11.5px] text-[#525c6a] tabular-nums">
+                    <p className="mt-0.5 break-all font-mono text-[12px] text-[#64748b] tabular-nums">
                       {formatDisplayValue(item.no_pelanggan)}
                     </p>
                   </div>
                   <StatusBadge type="hasilWa" value={item.status} className="shrink-0" />
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-[#e9ecf0] pt-3 text-[12px]">
+                <dl className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-2.5 border-t border-[#eef0f6] pt-3.5 text-[12.5px]">
                   <div>
-                    <dt className="text-[#525c6a]">ID Pelanggan</dt>
-                    <dd className="mt-0.5 break-all font-mono text-[#1b2028]">{formatDisplayValue(item.id_pelanggan)}</dd>
+                    <dt className="text-[#64748b]">ID Pelanggan</dt>
+                    <dd className="mt-0.5 break-all font-mono text-[#111827]">
+                      {formatDisplayValue(item.id_pelanggan)}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-[#525c6a]">No. WhatsApp</dt>
-                    <dd className="mt-0.5 break-all font-mono text-[#1b2028]">{formatDisplayValue(item.hp)}</dd>
+                    <dt className="text-[#64748b]">No. WhatsApp</dt>
+                    <dd className="mt-0.5 break-all font-mono text-[#111827]">
+                      {formatDisplayValue(item.hp)}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-[#525c6a]">Tanggal &amp; Waktu</dt>
-                    <dd className="mt-0.5 text-[#1b2028] tabular-nums">{formatTanggalWaktu(item.tanggal)}</dd>
+                    <dt className="text-[#64748b]">Tanggal &amp; Waktu</dt>
+                    <dd className="mt-0.5 text-[#111827] tabular-nums">
+                      {formatTanggalWaktu(item.tanggal)}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-[#525c6a]">No</dt>
-                    <dd className="mt-0.5 font-mono text-[#1b2028] tabular-nums">{(currentPage - 1) * currentLimit + idx + 1}</dd>
+                    <dt className="text-[#64748b]">No</dt>
+                    <dd className="mt-0.5 font-mono text-[#111827] tabular-nums">
+                      {(currentPage - 1) * currentLimit + idx + 1}
+                    </dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="text-[#525c6a]">Keterangan Kegagalan</dt>
-                    <dd className="mt-0.5 break-words text-[#1b2028]">
+                    <dt className="text-[#64748b]">Keterangan Kegagalan</dt>
+                    <dd className="mt-0.5 break-words text-[#334155]">
                       {item.status === "gagal" ? formatDisplayValue(item.keterangan_gagal) : "-"}
                     </dd>
                   </div>
@@ -351,23 +371,23 @@ function Riwayat() {
           </div>
         )}
         {!loading && rows.length === 0 && (
-          <div className="p-8 text-center text-[13px] text-[#525c6a] sm:hidden">
+          <div className="p-10 text-center text-[13.5px] text-[#64748b] sm:hidden">
             {error
               ? "Riwayat belum dapat dimuat. Gunakan tombol Coba Lagi."
               : hasActiveFilter
-                ? "Tidak ada riwayat pengiriman yang sesuai filter"
-                : "Belum ada catatan riwayat pengiriman"}
+                ? "Tidak ada riwayat pengiriman yang sesuai filter."
+                : "Belum ada catatan riwayat pengiriman."}
           </div>
         )}
         {loading && (
-          <div className="p-8 text-center text-[13px] text-[#525c6a] sm:hidden">
+          <div className="p-10 text-center text-[13.5px] text-[#64748b] sm:hidden">
             Memuat riwayat pengiriman...
           </div>
         )}
 
-        {/* Desktop 8-Column DataGrid */}
+        {/* Desktop 8-Column Table */}
         <div className="hidden overflow-x-auto w-full sm:block">
-          <table className="f2-table" style={{ minWidth: "960px" }}>
+          <table className="pm-table" style={{ minWidth: "980px" }}>
             <thead>
               <tr>
                 {[
@@ -387,28 +407,30 @@ function Riwayat() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-14">
-                    <div className="flex flex-col items-center gap-2.5 text-[#525c6a]">
-                      <Loader2 size={22} className="animate-spin text-[#0f5499]" aria-hidden="true" />
-                      <span className="text-[13px]">Memuat riwayat pengiriman...</span>
+                  <td colSpan={8} className="text-center py-16">
+                    <div className="flex flex-col items-center gap-3 text-[#64748b]">
+                      <Loader2 size={22} className="animate-spin text-[#4f46e5]" aria-hidden="true" />
+                      <span className="text-[13.5px]">Memuat riwayat pengiriman...</span>
                     </div>
                   </td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-14">
-                    <div className="flex flex-col items-center gap-2 text-[#525c6a] px-4">
-                      <History size={30} className="text-[#8a94a6]" aria-hidden="true" />
-                      <span className="text-[13.5px] font-medium text-[#374151]">
+                  <td colSpan={8} className="text-center py-16">
+                    <div className="flex flex-col items-center gap-2.5 px-4 text-[#64748b]">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f4f6fb] text-[#94a3b8]">
+                        <History size={22} aria-hidden="true" />
+                      </span>
+                      <span className="text-[14px] font-medium text-[#334155]">
                         {hasActiveFilter
-                          ? "Tidak ada riwayat pengiriman yang sesuai filter"
-                          : "Belum ada catatan riwayat pengiriman"}
+                          ? "Tidak ada riwayat pengiriman yang sesuai filter."
+                          : "Belum ada catatan riwayat pengiriman."}
                       </span>
                       {hasActiveFilter && (
                         <button
                           type="button"
                           onClick={handleResetFilter}
-                          className="mt-1 f2-btn f2-btn-subtle f2-btn-sm text-[#0f5499]"
+                          className="pm-btn pm-btn-soft pm-btn-sm mt-1"
                         >
                           Reset filter pencarian
                         </button>
@@ -420,29 +442,29 @@ function Riwayat() {
                 rows.map((item, idx) => (
                   <tr key={item.id}>
                     <td>
-                      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-[4px] border border-[#dde1e7] bg-[#f7f8fa] px-1.5 font-mono text-[11px] font-semibold text-[#525c6a] tabular-nums">
+                      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-[#f4f6fb] px-1.5 font-mono text-[11.5px] font-medium text-[#64748b] tabular-nums">
                         {(currentPage - 1) * currentLimit + idx + 1}
                       </span>
                     </td>
-                    <td className="font-mono text-[12px] text-[#1b2028] whitespace-nowrap tabular-nums">
+                    <td className="font-mono text-[12.5px] font-medium text-[#111827] whitespace-nowrap tabular-nums">
                       {formatDisplayValue(item.no_pelanggan)}
                     </td>
-                    <td className="font-mono text-[12px] text-[#525c6a] whitespace-nowrap tabular-nums">
+                    <td className="font-mono text-[12.5px] text-[#64748b] whitespace-nowrap tabular-nums">
                       {formatDisplayValue(item.id_pelanggan)}
                     </td>
-                    <td className="text-[13px] font-semibold text-[#1b2028] whitespace-nowrap">
+                    <td className="text-[13.5px] font-medium text-[#111827] whitespace-nowrap">
                       {formatDisplayValue(item.nama)}
                     </td>
-                    <td className="font-mono text-[12px] text-[#374151] whitespace-nowrap tabular-nums">
+                    <td className="font-mono text-[12.5px] text-[#334155] whitespace-nowrap tabular-nums">
                       {formatDisplayValue(item.hp)}
                     </td>
-                    <td className="text-[12px] text-[#525c6a] whitespace-nowrap tabular-nums">
+                    <td className="text-[12.5px] text-[#64748b] whitespace-nowrap tabular-nums">
                       {formatTanggalWaktu(item.tanggal)}
                     </td>
                     <td className="whitespace-nowrap">
                       <StatusBadge type="hasilWa" value={item.status} />
                     </td>
-                    <td className="text-[12px] text-[#525c6a] min-w-[200px]">
+                    <td className="text-[12.5px] text-[#64748b] min-w-[200px]">
                       {item.status === "gagal" ? formatDisplayValue(item.keterangan_gagal) : "-"}
                     </td>
                   </tr>

@@ -3,27 +3,27 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from "lucide-react"
 
 const TONES = {
   info: {
-    container: "bg-[#ecf3fa] border-[#b8d2ec] border-l-[#0f5499] text-[#1b2028]",
+    container: "bg-[#f0f9ff] border-[#bae6fd] text-[#0c4a6e]",
     icon: Info,
-    iconColor: "text-[#0f5499]",
+    iconColor: "text-[#0284c7]",
     role: "status",
   },
   success: {
-    container: "bg-[#edf7ef] border-[#a7dfb2] border-l-[#107c10] text-[#0e4420]",
+    container: "bg-[#ecfdf5] border-[#a7f3d0] text-[#065f46]",
     icon: CheckCircle2,
-    iconColor: "text-[#0e6027]",
+    iconColor: "text-[#059669]",
     role: "status",
   },
   warning: {
-    container: "bg-[#fff6e5] border-[#f5ce87] border-l-[#c87000] text-[#5e3400]",
+    container: "bg-[#fffbeb] border-[#fde68a] text-[#78350f]",
     icon: AlertTriangle,
-    iconColor: "text-[#8a4b00]",
+    iconColor: "text-[#d97706]",
     role: "status",
   },
   danger: {
-    container: "bg-[#fdf1f1] border-[#f2b6b8] border-l-[#c50f1f] text-[#6d1013]",
+    container: "bg-[#fff1f2] border-[#fecdd3] text-[#881337]",
     icon: AlertCircle,
-    iconColor: "text-[#a4161a]",
+    iconColor: "text-[#e11d48]",
     role: "alert",
   },
 };
@@ -41,7 +41,7 @@ export default function MessageBar({
   return (
     <div
       role={role || cfg.role}
-      className={`f2-messagebar ${cfg.container} ${className}`}
+      className={`pm-banner flex-col items-stretch sm:flex-row sm:items-center ${cfg.container} ${className}`}
     >
       <div className="flex min-w-0 flex-1 items-start gap-2.5">
         {createElement(cfg.icon, {
@@ -60,7 +60,7 @@ export default function MessageBar({
               type="button"
               onClick={onDismiss}
               aria-label="Tutup pesan"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-current opacity-75 transition-opacity hover:bg-black/5 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0f5499] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-current opacity-65 transition-opacity hover:bg-black/5 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#4f46e5] cursor-pointer"
             >
               <X size={14} aria-hidden="true" />
             </button>

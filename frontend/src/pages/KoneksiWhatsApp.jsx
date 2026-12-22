@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
@@ -13,43 +14,44 @@ import {
 } from "lucide-react";
 import { useWhatsAppStatus } from "../hooks/useWhatsAppStatus";
 import MessageBar from "../components/ui/MessageBar";
+import { usePageMotion } from "../utils/motion";
 
 const STATUS_VIEW = {
   initializing: {
-    label: "Inisialisasi",
-    classes: "bg-[#f3f4f6] border-[#d1d5db] text-[#3f4856]",
+    label: "Menghubungkan",
+    classes: "bg-[#f1f5f9] border-[#e2e8f0] text-[#475569]",
     tone: "info",
     icon: Loader2,
     spinning: true,
   },
   qr: {
-    label: "Menunggu Scan QR",
-    classes: "bg-[#fff6e5] border-[#f5ce87] text-[#8a4b00]",
+    label: "Perlu Scan QR",
+    classes: "bg-[#fffbeb] border-[#fde68a] text-[#92400e]",
     tone: "warning",
     icon: QrCode,
   },
   authenticated: {
     label: "Menyiapkan Sesi",
-    classes: "bg-[#ecf3fa] border-[#b8d2ec] text-[#0f5499]",
+    classes: "bg-[#eef2ff] border-[#c7d2fe] text-[#3730a3]",
     tone: "info",
     icon: Loader2,
     spinning: true,
   },
   ready: {
-    label: "Terhubung dan Siap",
-    classes: "bg-[#edf7ef] border-[#a7dfb2] text-[#0e6027]",
+    label: "Terhubung",
+    classes: "bg-[#ecfdf5] border-[#a7f3d0] text-[#047857]",
     tone: "success",
     icon: CheckCircle2,
   },
   auth_failure: {
     label: "Autentikasi Gagal",
-    classes: "bg-[#fdf1f1] border-[#f2b6b8] text-[#a4161a]",
+    classes: "bg-[#fff1f2] border-[#fecdd3] text-[#be123c]",
     tone: "danger",
     icon: XCircle,
   },
   disconnected: {
     label: "Terputus",
-    classes: "bg-[#fdf1f1] border-[#f2b6b8] text-[#a4161a]",
+    classes: "bg-[#fff1f2] border-[#fecdd3] text-[#be123c]",
     tone: "danger",
     icon: WifiOff,
   },
@@ -63,13 +65,17 @@ function formatUpdatedAt(value) {
 }
 
 export default function KoneksiWhatsApp() {
+  const pageRef = useRef(null);
   const { status: waStatus, error: waError, reconnecting, refreshStatus, reconnect } = useWhatsAppStatus();
+
+  usePageMotion(pageRef, { key: "koneksi-wa" });
+
   const status = waStatus?.status || "initializing";
   const view = waError
     ? STATUS_VIEW.disconnected
     : STATUS_VIEW[status] || {
         label: "Status tidak dikenal",
-        classes: "bg-[#f3f4f6] border-[#d1d5db] text-[#3f4856]",
+        classes: "bg-[#f1f5f9] border-[#e2e8f0] text-[#475569]",
         tone: "info",
         icon: AlertCircle,
       };
@@ -81,143 +87,135 @@ export default function KoneksiWhatsApp() {
   const message =
     waError ||
     (status === "qr" && !showQr
-      ? "QR belum tersedia. Muat ulang status untuk memeriksa sesi WhatsApp."
+      ? "Kode QR belum tersedia. Klik Muat Ulang untuk memeriksa lagi."
       : waStatus?.message || "Mengambil status koneksi WhatsApp...");
 
   return (
-    <div className="page-content space-y-5">
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left: Gateway Diagnostics & Controls */}
-        <section className="f2-panel flex flex-col overflow-hidden lg:col-span-7" aria-labelledby="wa-status-title">
-          <div className="f2-panel-header">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#b8d2ec] bg-[#ebf3fa] text-[#0f5499]">
-                <Smartphone size={14} aria-hidden="true" />
+    <div ref={pageRef} className="page-content">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Status Perangkat */}
+        <section data-anim="card" className="pm-card flex flex-col overflow-hidden lg:col-span-7" aria-labelledby="wa-status-title">
+          <div className="pm-card-header">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef2ff] text-[#4f46e5]">
+                <Smartphone size={17} strokeWidth={1.85} aria-hidden="true" />
               </span>
-              <div>
-                <h2 id="wa-status-title" className="text-[14px] font-bold text-[#1b2028]">
-                  Status Gateway WhatsApp
-                </h2>
-              </div>
+              <h2 id="wa-status-title" className="text-[15px] font-semibold text-[#111827]">
+                Status Perangkat
+              </h2>
             </div>
-            <span className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-[11.5px] font-semibold ${view.classes}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium ${view.classes}`}>
               <StatusIcon size={13} className={view.spinning ? "animate-spin" : ""} aria-hidden="true" />
-              {waError ? "Tidak dapat memuat status" : view.label}
+              {waError ? "Gagal memuat" : view.label}
             </span>
           </div>
 
-          <div className="flex flex-1 flex-col p-5 space-y-4">
+          <div className="flex flex-1 flex-col p-6 space-y-5">
             <MessageBar tone={view.tone}>{message}</MessageBar>
 
-            <dl className="divide-y divide-[#e9ecf0] rounded-[6px] border border-[#dde1e7] bg-[#f7f8fa]">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <dt className="text-[12.5px] font-medium text-[#525c6a]">Keadaan Sesi</dt>
-                <dd className="text-[13px] font-semibold text-[#1b2028]">
+            <dl className="divide-y divide-[#eef0f6] rounded-2xl border border-[#eef0f6] bg-[#f9fafc]">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
+                <dt className="text-[13px] text-[#64748b]">Status</dt>
+                <dd className="text-[13.5px] font-semibold text-[#111827]">
                   {waError ? "Gangguan koneksi" : view.label}
                 </dd>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <dt className="text-[12.5px] font-medium text-[#525c6a]">Nama Perangkat</dt>
-                <dd className="text-[13px] font-semibold text-[#1b2028]">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
+                <dt className="text-[13px] text-[#64748b]">Nama Akun</dt>
+                <dd className="text-[13.5px] font-semibold text-[#111827]">
                   {ready && waStatus?.pushname ? waStatus.pushname : "—"}
                 </dd>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <dt className="text-[12.5px] font-medium text-[#525c6a]">Nomor Tertaut</dt>
-                <dd className="font-mono text-[13px] font-semibold text-[#1b2028] tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
+                <dt className="text-[13px] text-[#64748b]">Nomor WhatsApp</dt>
+                <dd className="font-mono text-[13px] font-medium text-[#111827] tabular-nums">
                   {ready && waStatus?.phoneNumber ? waStatus.phoneNumber : "—"}
                 </dd>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                <dt className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#525c6a]">
-                  <Clock3 size={13} aria-hidden="true" />
-                  Pembaruan Terakhir
+              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
+                <dt className="inline-flex items-center gap-1.5 text-[13px] text-[#64748b]">
+                  <Clock3 size={14} aria-hidden="true" />
+                  Diperbarui
                 </dt>
-                <dd className="text-[12.5px] text-[#374151] tabular-nums">
+                <dd className="text-[13px] text-[#475569] tabular-nums">
                   {updatedAt || "—"}
                 </dd>
               </div>
             </dl>
 
-            <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-2">
+            <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
               {canReconnect && (
                 <button
                   type="button"
                   onClick={reconnect}
                   disabled={reconnecting}
-                  className="f2-btn f2-btn-primary"
+                  className="pm-btn pm-btn-primary"
                 >
                   <RefreshCw size={14} className={reconnecting ? "animate-spin" : ""} aria-hidden="true" />
-                  {reconnecting ? "Menghubungkan ulang..." : "Hubungkan Ulang"}
-                </button>
-              )}
-              {ready ? (
-                <Link to="/kirim" className="f2-btn f2-btn-primary">
-                  Buka Pengiriman Himbauan <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              ) : (
-                <button type="button" onClick={refreshStatus} className="f2-btn f2-btn-secondary">
-                  <RefreshCw size={14} aria-hidden="true" /> Muat Ulang Status
+                  {reconnecting ? "Menghubungkan..." : "Hubungkan Ulang"}
                 </button>
               )}
               {ready && (
-                <button type="button" onClick={refreshStatus} className="f2-btn f2-btn-secondary">
-                  <RefreshCw size={14} aria-hidden="true" /> Muat Ulang Status
-                </button>
+                <Link to="/kirim" className="pm-btn pm-btn-primary">
+                  Kirim Pengingat <ArrowRight size={14} aria-hidden="true" />
+                </Link>
               )}
+              <button type="button" onClick={refreshStatus} className="pm-btn pm-btn-secondary">
+                <RefreshCw size={14} aria-hidden="true" /> Muat Ulang
+              </button>
             </div>
           </div>
         </section>
 
-        {/* Right: QR Pairing Viewport / State Guidance */}
-        <section className="f2-panel flex flex-col overflow-hidden lg:col-span-5" aria-labelledby="wa-pairing-title">
-          <div className="f2-panel-header">
-            <div className="flex items-center gap-2">
-              <QrCode size={15} className="text-[#0f5499]" aria-hidden="true" />
-              <h2 id="wa-pairing-title" className="text-[14px] font-bold text-[#1b2028]">
-                {showQr ? "Pindai QR Perangkat" : "Panduan Sesi"}
+        {/* Right: Area QR */}
+        <section data-anim="card" className="pm-card flex flex-col overflow-hidden lg:col-span-5" aria-labelledby="wa-pairing-title">
+          <div className="pm-card-header">
+            <div className="flex items-center gap-2.5">
+              <QrCode size={16} className="text-[#4f46e5]" aria-hidden="true" />
+              <h2 id="wa-pairing-title" className="text-[15px] font-semibold text-[#111827]">
+                {showQr ? "Pindai Kode QR" : "Panduan"}
               </h2>
             </div>
           </div>
 
-          <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center p-7 text-center">
             {showQr ? (
               <>
-                <div className="rounded-[6px] border border-[#c7cdd6] bg-white p-4 shadow-[var(--f2-shadow-2)]">
+                <div className="rounded-2xl border border-[#e6e9f2] bg-white p-5 shadow-[var(--pm-shadow-card)]">
                   <img
                     src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(waStatus.qrSvg)}`}
                     alt="QR Code untuk menghubungkan WhatsApp"
                     className="block h-56 w-56 max-w-full select-none sm:h-64 sm:w-64"
                   />
                 </div>
-                <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-[#374151]">
-                  Di telepon, buka WhatsApp, pilih <strong>Perangkat Tertaut</strong>, lalu pilih{" "}
-                  <strong>Tautkan Perangkat</strong> dan pindai QR di atas.
+                <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-[#334155]">
+                  Buka WhatsApp di ponsel, pilih <strong>Perangkat Tertaut</strong>, lalu ketuk{" "}
+                  <strong>Tautkan Perangkat</strong> dan pindai kode di atas.
                 </p>
-                <p className="mt-2 max-w-sm text-[12px] text-[#525c6a]">
-                  Biarkan halaman ini terbuka sampai status berubah menjadi terhubung.
+                <p className="mt-2 max-w-sm text-[12.5px] text-[#64748b]">
+                  Biarkan halaman ini terbuka sampai status berubah menjadi Terhubung.
                 </p>
               </>
             ) : ready ? (
-              <div className="max-w-xs space-y-2.5">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[6px] border border-[#a7dfb2] bg-[#edf7ef] text-[#0e6027]">
-                  <CheckCircle2 size={24} aria-hidden="true" />
+              <div className="max-w-xs space-y-3">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ecfdf5] border border-[#a7f3d0] text-[#059669]">
+                  <CheckCircle2 size={26} aria-hidden="true" />
                 </div>
-                <h3 className="text-[14.5px] font-bold text-[#1b2028]">Perangkat Tertaut Aktif</h3>
-                <p className="text-[12.5px] leading-relaxed text-[#525c6a]">
-                  Tidak diperlukan pemindaian QR ulang. WhatsApp siap digunakan untuk pengiriman himbauan.
+                <h3 className="text-[15px] font-semibold text-[#111827]">Perangkat Aktif</h3>
+                <p className="text-[13px] leading-relaxed text-[#64748b]">
+                  WhatsApp sudah terhubung. Tidak perlu memindai kode QR ulang.
                 </p>
               </div>
             ) : (
-              <div className="max-w-xs space-y-2.5">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[6px] border border-[#dde1e7] bg-[#f7f8fa] text-[#525c6a]">
-                  <StatusIcon size={22} className={view.spinning ? "animate-spin" : ""} aria-hidden="true" />
+              <div className="max-w-xs space-y-3">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#f1f5f9] border border-[#e2e8f0] text-[#64748b]">
+                  <StatusIcon size={24} className={view.spinning ? "animate-spin" : ""} aria-hidden="true" />
                 </div>
-                <h3 className="text-[14px] font-bold text-[#1b2028]">
-                  {status === "qr" ? "Menunggu QR dari Gateway" : view.label}
+                <h3 className="text-[15px] font-semibold text-[#111827]">
+                  {status === "qr" ? "Menunggu Kode QR" : view.label}
                 </h3>
-                <p className="text-[12.5px] leading-relaxed text-[#525c6a]">
-                  QR Code hanya tampil saat sesi membutuhkan pemindaian ulang dari perangkat WhatsApp.
+                <p className="text-[13px] leading-relaxed text-[#64748b]">
+                  Kode QR akan tampil otomatis saat perangkat memerlukan penautan ulang.
                 </p>
               </div>
             )}

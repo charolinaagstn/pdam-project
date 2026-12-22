@@ -24,13 +24,13 @@ import {
   LABEL_TINDAK_LANJUT_RINGKAS,
 } from "../../utils/statusMaps";
 
-const SUCCESS = "border-[#a7dfb2] bg-[#edf7ef] text-[#0e6027]";
-const WARNING = "border-[#f5ce87] bg-[#fff6e5] text-[#8a4b00]";
-const ESCALATED = "border-[#f4b89b] bg-[#fff2eb] text-[#9a3412]";
-const DANGER = "border-[#f2b6b8] bg-[#fdf1f1] text-[#a4161a]";
-const INFO = "border-[#b8d2ec] bg-[#ecf3fa] text-[#0f5499]";
-const VIOLET = "border-[#cdbbe8] bg-[#f4effa] text-[#4e2a84]";
-const NEUTRAL = "border-[#d1d5db] bg-[#f3f4f6] text-[#3f4856]";
+const SUCCESS = "border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]";
+const WARNING = "border-[#fde68a] bg-[#fffbeb] text-[#92400e]";
+const ESCALATED = "border-[#fed7aa] bg-[#fff7ed] text-[#9a3412]";
+const DANGER = "border-[#fecdd3] bg-[#fff1f2] text-[#be123c]";
+const INFO = "border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1]";
+const VIOLET = "border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9]";
+const NEUTRAL = "border-[#e2e8f0] bg-[#f1f5f9] text-[#475569]";
 
 const PRESENTATION = {
   hasilWa: {
@@ -65,6 +65,9 @@ const PRESENTATION = {
     kandidat_pemutusan: { classes: ESCALATED, icon: AlertCircle },
     kandidat_sp: { classes: INFO, icon: FileText },
     himbauan_biasa: { classes: NEUTRAL, icon: Eye },
+    tanpa_tunggakan: { classes: SUCCESS, icon: Minus },
+    data_belum_tersedia: { classes: NEUTRAL, icon: CircleHelp },
+    dalam_pemantauan: { classes: INFO, icon: Eye },
   },
   pelaksanaan: {
     belum_dilaksanakan: { classes: NEUTRAL, icon: Clock3 },
@@ -93,7 +96,7 @@ export default function StatusBadge({ type, value, customLabel, className = "" }
     const config = PRESENTATION.hasilWaPelanggan[key];
     return (
       <span
-        className={`inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-[3px] text-[11px] font-semibold leading-none ${config.classes} ${className}`}
+        className={`inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-medium leading-none ${config.classes} ${className}`}
       >
         {createElement(config.icon, { size: 12, "aria-hidden": true, className: "shrink-0" })}
         <span>
@@ -141,7 +144,7 @@ export default function StatusBadge({ type, value, customLabel, className = "" }
 
   return (
     <span
-      className={`inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-[3px] text-[11px] font-semibold leading-none ${config.classes} ${className}`}
+      className={`inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-medium leading-none ${config.classes} ${className}`}
     >
       {createElement(config.icon, { size: 12, "aria-hidden": true, className: "shrink-0" })}
       <span>{label}</span>

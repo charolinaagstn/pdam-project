@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, useRef } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth, useClerk, useUser } from "@clerk/react";
 import {
@@ -13,27 +13,28 @@ import {
 } from "lucide-react";
 import logo from "../assets/logo.png";
 import MessageBar from "./ui/MessageBar";
+import { usePageMotion } from "../utils/motion";
 
-const CAPABILITIES = [
+const FEATURES = [
   {
     icon: Users,
-    title: "Data Pelanggan Aktif",
-    desc: "Impor file Excel dan pantau daftar tunggakan pelanggan unit.",
+    title: "Data Pelanggan",
+    desc: "Unggah file Excel dan kelola daftar tunggakan pelanggan.",
   },
   {
     icon: Send,
-    title: "Pengiriman Himbauan WA",
-    desc: "Pengiriman terjadwal per batch dengan pemantauan status langsung.",
+    title: "Kirim Pengingat",
+    desc: "Kirim pesan WhatsApp secara bertahap dan pantau progresnya.",
   },
   {
     icon: History,
-    title: "Riwayat Pengiriman Permanen",
-    desc: "Log percobaan berhasil dan gagal tetap tersimpan lintas periode.",
+    title: "Riwayat Pengiriman",
+    desc: "Semua catatan berhasil dan gagal tersimpan lintas periode.",
   },
   {
     icon: ClipboardCheck,
-    title: "Tindak Lanjut & Dokumentasi",
-    desc: "Catatan SP1–SP3, Berita Acara, dan verifikasi pembayaran manual.",
+    title: "Tindak Lanjut",
+    desc: "Catat SP1–SP3, berita acara, dan verifikasi pembayaran.",
   },
 ];
 
@@ -42,6 +43,9 @@ export default function AuthLayout({ mode, children }) {
   const { isLoaded: isUserLoaded, user } = useUser();
   const { signOut } = useClerk();
   const location = useLocation();
+  const containerRef = useRef(null);
+
+  usePageMotion(containerRef, { key: mode });
 
   const isLoading = !isAuthLoaded || (isSignedIn && !isUserLoaded);
   const role = user?.publicMetadata?.role;
@@ -59,113 +63,134 @@ export default function AuthLayout({ mode, children }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f0f2f5] flex items-center justify-center p-3 sm:p-6">
-      <div className="w-full max-w-[980px] bg-white border border-[#c7cdd6] rounded-[10px] shadow-[var(--f2-shadow-16)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 animate-[f2-fade-in_240ms_ease]">
-        {/* Panel Kiri: Identitas Institusional Perumda Tirta Musi */}
+    <div
+      ref={containerRef}
+      className="min-h-screen bg-[#f6f7fb] flex items-center justify-center p-4 sm:p-8"
+    >
+      <div
+        data-anim="panel"
+        className="w-full max-w-[1000px] bg-white border border-[#e6e9f2] rounded-[24px] shadow-[var(--pm-shadow-card)] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+      >
+        {/* Left: Serene Porcelain/Indigo Brand Panel */}
         <section
-          aria-label="Informasi portal"
-          className="lg:col-span-5 bg-[#0a3563] text-white p-6 sm:p-8 flex flex-col justify-between border-t-[4px] border-t-[#d4b12a] lg:border-t-0 lg:border-l-[4px] lg:border-l-[#d4b12a]"
+          aria-label="Tentang aplikasi"
+          className="lg:col-span-5 relative overflow-hidden bg-[#f2f4fb] border-b border-[#e6e9f2] lg:border-b-0 lg:border-r p-6 sm:p-9 flex flex-col justify-between"
         >
-          <div>
-            <div className="flex items-center gap-3.5 pb-6 border-b border-white/15">
-              <div className="w-12 h-12 rounded-[6px] bg-white p-1.5 flex items-center justify-center shrink-0 shadow-[var(--f2-shadow-4)]">
+          {/* Delicate soft ambient tint circles */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[#e0e7ff]/70 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-[#dbeafe]/60 blur-3xl"
+          />
+
+          <div className="relative">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-white border border-[#e6e9f2] p-1.5 flex items-center justify-center shrink-0 shadow-[var(--pm-shadow-xs)]">
                 <img
                   src={logo}
-                  alt="Logo Perumda Tirta Musi"
+                  alt="Logo PDAM Tirta Musi"
                   className="w-full h-full object-contain"
                 />
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#e7d07a]">
-                  Unit Pelayanan KM IV
+                <div className="text-[15px] font-semibold tracking-tight text-[#111827] leading-tight">
+                  PDAM Tirta Musi
                 </div>
-                <div className="text-[16px] font-bold leading-tight text-white">
-                  Perumda Tirta Musi
+                <div className="text-[12.5px] text-[#64748b] mt-0.5">
+                  Unit Pelayanan KM IV
                 </div>
               </div>
             </div>
 
-            <div className="pt-6">
-              <h1 className="text-[21px] sm:text-[23px] font-bold leading-snug tracking-[-0.02em] text-white">
-                Sistem Monitoring &amp; Penagihan Tunggakan
+            <div className="mt-6 lg:mt-10">
+              <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.03em] leading-snug text-[#111827]">
+                Pengingat Tunggakan &amp; Tindak Lanjut
               </h1>
-              <p className="mt-2.5 text-[13px] text-[#d6e4f2] leading-relaxed">
-                Portal internal administrator untuk pengelolaan daftar tunggakan air, himbauan WhatsApp, dan administrasi tindak lanjut pelanggan.
+              <p className="mt-2.5 text-[13.5px] text-[#475569] leading-relaxed">
+                Aplikasi admin untuk mengelola data pelanggan, pengiriman pengingat WhatsApp, dan pencatatan tindak lanjut.
               </p>
             </div>
 
-            <ul className="hidden lg:block mt-6 divide-y divide-white/12 border-y border-white/12">
-              {CAPABILITIES.map(({ icon, title, desc }) => (
-                <li key={title} className="flex items-start gap-3 py-3">
-                  {createElement(icon, { size: 16, className: "text-[#e7d07a] shrink-0 mt-0.5", "aria-hidden": true })}
-                  <div>
-                    <div className="text-[12.5px] font-semibold text-white">{title}</div>
-                    <div className="text-[11.5px] text-[#c7d9ec] leading-snug mt-0.5">{desc}</div>
+            <ul className="hidden lg:block mt-8 space-y-3">
+              {FEATURES.map(({ icon, title, desc }) => (
+                <li
+                  key={title}
+                  className="flex items-start gap-3.5 rounded-2xl border border-[#e6e9f2]/90 bg-white/75 p-3.5 backdrop-blur-xs"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#eef2ff] text-[#4f46e5]">
+                    {createElement(icon, { size: 16, strokeWidth: 1.85, "aria-hidden": true })}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-semibold text-[#111827]">{title}</div>
+                    <div className="text-[12px] text-[#64748b] leading-snug mt-0.5">{desc}</div>
                   </div>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="hidden lg:flex mt-6 pt-4 flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#c7d9ec]">
-            <span className="inline-flex items-center gap-1.5 font-medium">
-              <ShieldCheck size={14} className="text-[#e7d07a]" aria-hidden="true" />
-              Akses Terproteksi (Admin)
+          <div className="relative hidden lg:flex mt-8 pt-4 border-t border-[#e0e4f0] items-center justify-between gap-2 text-[12px] text-[#64748b]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#334155]">
+              <ShieldCheck size={14} className="text-[#4f46e5]" aria-hidden="true" />
+              Khusus Admin
             </span>
             <span>© {new Date().getFullYear()} PDAM Tirta Musi</span>
           </div>
         </section>
 
-        {/* Panel Kanan: Form Autentikasi Clerk dengan Fluent 2 Pivot Tabs */}
-        <section className="lg:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-center bg-white min-w-0">
-          <div className="w-full max-w-[400px] mx-auto mb-6">
-            <nav aria-label="Pilihan autentikasi" className="f2-pivot-bar">
+        {/* Right: Clerk Auth Panel */}
+        <section className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center bg-white min-w-0">
+          <div className="w-full max-w-[390px] mx-auto mb-7">
+            <nav aria-label="Pilihan autentikasi" className="pm-tabs w-full flex">
               <Link
                 to="/sign-in"
                 aria-current={mode === "sign-in" ? "page" : undefined}
                 data-active={String(mode === "sign-in")}
-                className="f2-pivot-tab flex-1 justify-center"
+                className="pm-tab flex-1 justify-center"
               >
-                Masuk Admin
+                Masuk
               </Link>
               <Link
                 to="/sign-up"
                 aria-current={mode === "sign-up" ? "page" : undefined}
                 data-active={String(mode === "sign-up")}
-                className="f2-pivot-tab flex-1 justify-center"
+                className="pm-tab flex-1 justify-center"
               >
-                Daftar Akun
+                Daftar
               </Link>
             </nav>
           </div>
 
           {isLoading ? (
             <div className="py-14 flex flex-col items-center justify-center gap-3">
-              <Loader2 size={22} className="text-[#0f5499] animate-spin" aria-hidden="true" />
-              <p className="text-[13px] text-[#525c6a]">Memuat komponen autentikasi...</p>
+              <Loader2 size={22} className="text-[#4f46e5] animate-spin" aria-hidden="true" />
+              <p className="text-[13px] text-[#64748b]">Memuat formulir...</p>
             </div>
           ) : isNonAdminSignedIn ? (
             <div
               role="alert"
-              className="w-full max-w-[400px] mx-auto bg-[#fdf1f1] border border-[#f2b6b8] border-l-[4px] border-l-[#c50f1f] rounded-[8px] p-5 text-center"
+              className="w-full max-w-[390px] mx-auto rounded-2xl border border-[#fecdd3] bg-[#fff1f2] p-6 text-center"
             >
-              <div className="w-11 h-11 mx-auto mb-3 rounded-[6px] bg-white border border-[#f2b6b8] flex items-center justify-center">
-                <ShieldAlert size={20} className="text-[#a4161a]" aria-hidden="true" />
+              <div className="w-11 h-11 mx-auto mb-3 rounded-xl bg-white border border-[#fecdd3] flex items-center justify-center">
+                <ShieldAlert size={20} className="text-[#be123c]" aria-hidden="true" />
               </div>
-              <h2 className="text-[16px] font-bold text-[#1b2028] mb-1.5">
-                Akses Ditolak (Bukan Admin)
+              <h2 className="text-[16px] font-semibold text-[#111827] mb-1.5">
+                Akses Ditolak
               </h2>
-              <p className="text-[13px] text-[#374151] leading-relaxed mb-4">
-                Anda saat ini masuk sebagai{" "}
-                <strong className="text-[#1b2028]">
+              <p className="text-[13px] text-[#475569] leading-relaxed mb-5">
+                Akun{" "}
+                <strong className="text-[#111827]">
                   {user?.primaryEmailAddress?.emailAddress || user?.fullName || "Pengguna"}
                 </strong>{" "}
-                dengan role{" "}
-                <code className="font-mono text-[12px] bg-white border border-[#f2b6b8] text-[#a4161a] px-1.5 py-0.5 rounded-[3px]">
+                berperan{" "}
+                <code className="font-mono text-[12px] bg-white border border-[#fecdd3] text-[#be123c] px-1.5 py-0.5 rounded-md">
                   {role ? String(role) : "non-admin"}
                 </code>
-                . Sistem ini hanya dapat diakses oleh role{" "}
-                <code className="font-mono text-[12px] bg-white border border-[#dde1e7] text-[#1b2028] px-1.5 py-0.5 rounded-[3px]">
+                . Halaman ini hanya untuk akun{" "}
+                <code className="font-mono text-[12px] bg-white border border-[#e6e9f2] text-[#111827] px-1.5 py-0.5 rounded-md">
                   admin
                 </code>
                 .
@@ -173,17 +198,17 @@ export default function AuthLayout({ mode, children }) {
               <button
                 type="button"
                 onClick={() => signOut()}
-                className="w-full f2-btn f2-btn-danger min-h-[40px]"
+                className="w-full pm-btn pm-btn-danger min-h-[42px]"
               >
                 <LogOut size={15} aria-hidden="true" />
-                Keluar &amp; Masuk dengan Akun Admin
+                Keluar &amp; Ganti Akun
               </button>
             </div>
           ) : (
-            <div className="w-full max-w-[400px] mx-auto">
+            <div className="w-full max-w-[390px] mx-auto">
               {location.state?.unauthorized && (
                 <MessageBar tone="warning" role="alert" className="mb-4 text-[12.5px]">
-                  Akses halaman dibatasi khusus Admin. Silakan masuk menggunakan akun admin.
+                  Halaman ini khusus Admin. Silakan masuk dengan akun admin.
                 </MessageBar>
               )}
               {children}

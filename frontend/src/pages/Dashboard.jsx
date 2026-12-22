@@ -6,6 +6,7 @@ import TunggakanChart from "../components/TunggakanChart";
 import DataTable from "../components/DataTable";
 import StatusBadge from "../components/ui/StatusBadge";
 import MessageBar from "../components/ui/MessageBar";
+import { usePageMotion, useTabPanelMotion } from "../utils/motion";
 import {
   ArrowRight,
   Users,
@@ -22,27 +23,27 @@ import {
 
 function getBadgeClasses(bulan) {
   if (bulan === null || bulan === undefined) {
-    return "bg-[#f3f4f6] text-[#3f4856] border-[#d1d5db]";
+    return "bg-[#f1f5f9] text-[#475569] border-[#e2e8f0]";
   }
-  if (bulan === 0) return "bg-[#edf7ef] text-[#0e6027] border-[#a7dfb2]";
-  if (bulan === 1) return "bg-[#fff6e5] text-[#8a4b00] border-[#f5ce87]";
-  if (bulan === 2) return "bg-[#fff2eb] text-[#9a3412] border-[#f4b89b]";
-  return "bg-[#fdf1f1] text-[#a4161a] border-[#f2b6b8]";
+  if (bulan === 0) return "bg-[#ecfdf5] text-[#047857] border-[#a7f3d0]";
+  if (bulan === 1) return "bg-[#eef2ff] text-[#4338ca] border-[#c7d2fe]";
+  if (bulan === 2) return "bg-[#fffbeb] text-[#92400e] border-[#fde68a]";
+  return "bg-[#fff1f2] text-[#be123c] border-[#fecdd3]";
 }
 
 function getBadgeHex(bulan) {
-  if (bulan === null || bulan === undefined) return "#525c6a";
-  if (bulan === 0) return "#0e6027";
-  if (bulan === 1) return "#8a4b00";
-  if (bulan === 2) return "#9a3412";
-  return "#a4161a";
+  if (bulan === null || bulan === undefined) return "#64748b";
+  if (bulan === 0) return "#047857";
+  if (bulan === 1) return "#4338ca";
+  if (bulan === 2) return "#92400e";
+  return "#be123c";
 }
 
 const formatNumber = (value) => Number(value || 0).toLocaleString("id-ID");
 const formatRupiah = (value) => `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
 
 const renderNomor = (_row, idx) => (
-  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-[4px] border border-[#dde1e7] bg-[#f7f8fa] px-1.5 font-mono text-[11px] font-semibold text-[#525c6a] tabular-nums">
+  <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-[#eff1f7] px-1.5 font-mono text-[11px] font-medium text-[#64748b] tabular-nums">
     {idx + 1}
   </span>
 );
@@ -50,39 +51,39 @@ const renderNomor = (_row, idx) => (
 const renderRanking = (_row, idx) => {
   if (idx === 0) {
     return (
-      <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-[4px] border border-[#e7d07a] bg-[#fbf5de] px-2 font-mono text-[11px] font-bold text-[#6d5300] tabular-nums">
+      <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-full border border-[#fde68a] bg-[#fffbeb] px-2 font-mono text-[11px] font-semibold text-[#92400e] tabular-nums">
         #1
       </span>
     );
   }
   if (idx === 1) {
     return (
-      <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-[4px] border border-[#c7cdd6] bg-[#f3f4f6] px-2 font-mono text-[11px] font-bold text-[#374151] tabular-nums">
+      <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-full border border-[#e2e8f0] bg-[#f1f5f9] px-2 font-mono text-[11px] font-semibold text-[#475569] tabular-nums">
         #2
       </span>
     );
   }
   if (idx === 2) {
     return (
-      <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-[4px] border border-[#f4b89b] bg-[#fff2eb] px-2 font-mono text-[11px] font-bold text-[#9a3412] tabular-nums">
+      <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-full border border-[#fed7aa] bg-[#fff7ed] px-2 font-mono text-[11px] font-semibold text-[#9a3412] tabular-nums">
         #3
       </span>
     );
   }
-  return <span className="font-mono text-[12px] font-semibold text-[#525c6a] tabular-nums">#{idx + 1}</span>;
+  return <span className="font-mono text-[12px] font-medium text-[#64748b] tabular-nums">#{idx + 1}</span>;
 };
 
 const renderBulan = (row) => {
   const cls = getBadgeClasses(row.bulan);
   if (row.bulan === null || row.bulan === undefined) {
     return (
-      <span className={`inline-block rounded-[4px] border px-2 py-[2px] text-[11px] font-medium ${cls}`}>
-        Data belum tersedia
+      <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium ${cls}`}>
+        Belum tersedia
       </span>
     );
   }
   return (
-    <span className={`inline-block rounded-[4px] border px-2 py-[2px] text-[11px] font-semibold tabular-nums ${cls}`}>
+    <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium tabular-nums ${cls}`}>
       {row.bulan} bulan
     </span>
   );
@@ -90,71 +91,66 @@ const renderBulan = (row) => {
 
 const renderTotal = (row) => {
   if (row.total === null || row.total === undefined) {
-    return <span className="text-[12px] italic text-[#5f6978]">Data belum tersedia</span>;
+    return <span className="text-[12.5px] italic text-[#6b7280]">Belum tersedia</span>;
   }
   return (
-    <span className="text-[13px] font-bold tabular-nums" style={{ color: getBadgeHex(row.bulan) }}>
+    <span className="text-[13.5px] font-semibold tabular-nums" style={{ color: getBadgeHex(row.bulan) }}>
       {formatRupiah(row.total)}
     </span>
   );
 };
 
 const kolomHariIni = [
-  { key: "_no", label: "No", sortable: false, width: "56px", render: renderNomor },
-  { key: "nama", label: "Nama", tdClass: "text-[13px] font-semibold text-[#1b2028]" },
-  { key: "alamat", label: "Alamat", tdClass: "text-[12.5px] text-[#525c6a]" },
+  { key: "_no", label: "No", sortable: false, width: "60px", render: renderNomor },
+  { key: "nama", label: "Nama", tdClass: "text-[13.5px] font-semibold text-[#111827]" },
+  { key: "alamat", label: "Alamat", tdClass: "text-[13px] text-[#64748b]" },
   { key: "bulan", label: "Bulan", render: renderBulan },
   { key: "total", label: "Total", render: renderTotal },
 ];
 
 const kolomRanking = [
-  { key: "_rank", label: "Peringkat", sortable: false, width: "80px", render: renderRanking },
-  { key: "nama", label: "Nama", tdClass: "text-[13px] font-semibold text-[#1b2028]" },
-  { key: "alamat", label: "Alamat", tdClass: "text-[12.5px] text-[#525c6a]" },
+  { key: "_rank", label: "Peringkat", sortable: false, width: "86px", render: renderRanking },
+  { key: "nama", label: "Nama", tdClass: "text-[13.5px] font-semibold text-[#111827]" },
+  { key: "alamat", label: "Alamat", tdClass: "text-[13px] text-[#64748b]" },
   { key: "bulan", label: "Bulan", render: renderBulan },
   { key: "total", label: "Total", render: renderTotal },
 ];
 
-function SectionHeading({ id, eyebrow, title, description, actions }) {
+function SectionHeading({ id, title, description, actions }) {
   return (
-    <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        {eyebrow && (
-          <div className="mb-0.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#0f5499]">
-            {eyebrow}
-          </div>
-        )}
-        <h2 id={id} className="text-[15px] font-bold tracking-[-0.01em] text-[#1b2028]">
+    <div className="mb-4 flex min-w-0 flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h2 id={id} className="text-[17px] font-semibold tracking-[-0.02em] text-[#111827]">
           {title}
         </h2>
         {description && (
-          <p className="mt-0.5 max-w-3xl text-[12.5px] leading-relaxed text-[#525c6a]">
+          <p className="mt-1 text-[13.5px] text-[#64748b] leading-relaxed max-w-2xl">
             {description}
           </p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
 function SectionSkeleton({ cards = 4, rows = 0 }) {
   return (
-    <section aria-hidden="true" className="f2-panel space-y-4 p-5">
-      <div className="h-4 w-48 animate-pulse rounded-[3px] bg-[#e4e7ec]" />
-      <div className={`grid gap-3 ${cards === 2 ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-2 xl:grid-cols-4"}`}>
+    <section aria-hidden="true" className="pm-card space-y-5 p-6">
+      <div className="h-5 w-44 animate-pulse rounded-lg bg-[#eff1f7]" />
+      <div className={`grid gap-4 ${cards === 2 ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-2 xl:grid-cols-4"}`}>
         {Array.from({ length: cards }, (_, index) => (
-          <div key={index} className="h-24 animate-pulse rounded-[4px] bg-[#f0f2f5]" />
+          <div key={index} className="h-28 animate-pulse rounded-2xl bg-[#f6f7fb]" />
         ))}
       </div>
       {rows > 0 && (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {Array.from({ length: rows }, (_, index) => (
-            <div key={index} className="h-9 animate-pulse rounded-[3px] bg-[#f0f2f5]" />
+            <div key={index} className="h-10 animate-pulse rounded-xl bg-[#f6f7fb]" />
           ))}
         </div>
       )}
-      <span className="sr-only">Memuat ringkasan dashboard…</span>
+      <span className="sr-only">Memuat dashboard…</span>
     </section>
   );
 }
@@ -162,55 +158,50 @@ function SectionSkeleton({ cards = 4, rows = 0 }) {
 function RecentMonitoring({ items, totalMonitoring }) {
   if (items.length === 0) {
     return (
-      <div className="rounded-[4px] border border-dashed border-[#c7cdd6] bg-[#f7f8fa] px-4 py-8 text-center text-[13px] text-[#525c6a]">
-        Belum ada pemantauan tindak lanjut terbaru.
+      <div className="px-6 py-12 text-center text-[13.5px] text-[#64748b]">
+        Belum ada tindak lanjut terbaru.
       </div>
     );
   }
 
   return (
     <>
-      <div className="px-4 py-2 border-b border-[#e9ecf0] bg-[#f7f8fa]/60 text-[12px] text-[#525c6a] tabular-nums sm:px-5">
-        Menampilkan <strong className="text-[#1b2028]">{formatNumber(items.length)}</strong> dari{" "}
-        <strong className="text-[#1b2028]">{formatNumber(totalMonitoring)}</strong> episode pada daftar terbaru API.
-      </div>
-
-      <div className="hidden overflow-x-auto md:block">
-        <table className="f2-table min-w-[900px]">
+      <div className="hidden overflow-x-auto lg:block">
+        <table className="pm-table min-w-[860px]">
           <thead>
             <tr>
               <th>No. Pelanggan</th>
-              <th>Nama Pelanggan</th>
-              <th>Tunggakan (Snapshot)</th>
+              <th>Nama</th>
+              <th>Tunggakan</th>
               <th>Hasil WA</th>
               <th>Tindak Lanjut</th>
               <th>Pembayaran</th>
-              <th>Detail</th>
+              <th>Aksi</th>
             </tr>
           </thead>
           <tbody>
             {items.map((item) => (
               <tr key={item.id}>
-                <td className="whitespace-nowrap font-mono text-[12px] text-[#374151] tabular-nums">
+                <td className="whitespace-nowrap font-mono text-[12.5px] text-[#475569] tabular-nums">
                   {item.no_pelanggan || "—"}
                   {Number(item.episode_ke || 1) > 1 && (
-                    <span className="ml-1.5 rounded-[3px] border border-[#b8d2ec] bg-[#ebf3fa] px-1.5 py-[1px] text-[10px] font-semibold text-[#0f5499]">
+                    <span className="ml-2 rounded-full border border-[#c7d2fe] bg-[#eef2ff] px-2 py-0.5 font-sans text-[10.5px] font-medium text-[#4338ca]">
                       Ep {item.episode_ke}
                     </span>
                   )}
                 </td>
-                <td className="text-[13px] font-semibold text-[#1b2028]">{item.nama || "—"}</td>
-                <td className="whitespace-nowrap text-[12.5px] text-[#374151] tabular-nums">
-                  {item.bulan_tunggakan == null ? "Bulan belum tersedia" : `${item.bulan_tunggakan} bln`}
-                  <span aria-hidden="true" className="mx-1.5 text-[#8a94a6]">·</span>
-                  {item.total_tunggakan == null ? "Nominal belum tersedia" : formatRupiah(item.total_tunggakan)}
+                <td className="text-[13.5px] font-semibold text-[#111827]">{item.nama || "—"}</td>
+                <td className="whitespace-nowrap text-[13px] text-[#475569] tabular-nums">
+                  {item.bulan_tunggakan == null ? "—" : `${item.bulan_tunggakan} bln`}
+                  <span aria-hidden="true" className="mx-1.5 text-[#cbd5e1]">·</span>
+                  {item.total_tunggakan == null ? "Belum tersedia" : formatRupiah(item.total_tunggakan)}
                 </td>
                 <td><StatusBadge type="hasilWa" value={item.hasil_pengiriman} /></td>
                 <td><StatusBadge type="tindakLanjut" value={item.status_tindak_lanjut} /></td>
                 <td><StatusBadge type="pembayaran" value={item.status_pembayaran} /></td>
                 <td>
                   <Link
-                    className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0f5499] hover:text-[#0b3f75] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5499]"
+                    className="inline-flex items-center gap-1 text-[13px] font-medium text-[#4f46e5] hover:text-[#3730a3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4f46e5]"
                     to={`/tindak-lanjut/${item.id}`}
                   >
                     Buka <ArrowRight size={13} aria-hidden="true" />
@@ -222,45 +213,50 @@ function RecentMonitoring({ items, totalMonitoring }) {
         </table>
       </div>
 
-      <ul className="divide-y divide-[#e9ecf0] md:hidden">
+      <ul className="divide-y divide-[#eef0f6] lg:hidden md:grid md:grid-cols-2 md:gap-4 md:divide-y-0 md:bg-[#f9fafc] md:p-5">
         {items.map((item) => (
-          <li key={item.id} className="p-4">
+          <li key={item.id} className="p-5 md:rounded-[14px] md:border md:border-[#e6e9f2] md:bg-white md:shadow-[var(--pm-shadow-xs)]">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="font-semibold text-[13.5px] text-[#1b2028]">{item.nama || "—"}</div>
-                <div className="mt-0.5 font-mono text-[11.5px] text-[#525c6a] tabular-nums">
-                  No. Pelanggan: {item.no_pelanggan || "—"}
+                <div className="font-semibold text-[14px] text-[#111827]">{item.nama || "—"}</div>
+                <div className="mt-0.5 font-mono text-[12px] text-[#64748b] tabular-nums">
+                  {item.no_pelanggan || "—"}
                   {Number(item.episode_ke || 1) > 1 ? ` · Episode ${item.episode_ke}` : ""}
                 </div>
               </div>
-              <Link className="f2-btn f2-btn-soft f2-btn-sm" to={`/tindak-lanjut/${item.id}`}>
-                Detail <ArrowRight size={13} aria-hidden="true" />
+              <Link className="pm-btn pm-btn-soft pm-btn-sm" to={`/tindak-lanjut/${item.id}`}>
+                Buka <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
-            <dl className="mt-3 grid grid-cols-1 gap-2.5 border-t border-[#e9ecf0] pt-3 text-[12px] sm:grid-cols-2">
+            <dl className="mt-3.5 grid grid-cols-1 gap-3 border-t border-[#eef0f6] pt-3.5 text-[12.5px] sm:grid-cols-2">
               <div>
-                <dt className="text-[#525c6a]">Tunggakan (Snapshot)</dt>
-                <dd className="mt-0.5 font-medium text-[#1b2028] tabular-nums">
-                  {item.bulan_tunggakan == null ? "Bulan belum tersedia" : `${item.bulan_tunggakan} bulan`} ·{" "}
-                  {item.total_tunggakan == null ? "Nominal belum tersedia" : formatRupiah(item.total_tunggakan)}
+                <dt className="text-[#64748b]">Tunggakan</dt>
+                <dd className="mt-0.5 font-medium text-[#111827] tabular-nums">
+                  {item.bulan_tunggakan == null ? "—" : `${item.bulan_tunggakan} bulan`} ·{" "}
+                  {item.total_tunggakan == null ? "Belum tersedia" : formatRupiah(item.total_tunggakan)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#525c6a]">Hasil WA</dt>
+                <dt className="text-[#64748b]">Hasil WA</dt>
                 <dd className="mt-1"><StatusBadge type="hasilWa" value={item.hasil_pengiriman} /></dd>
               </div>
               <div>
-                <dt className="text-[#525c6a]">Tindak Lanjut</dt>
+                <dt className="text-[#64748b]">Tindak Lanjut</dt>
                 <dd className="mt-1"><StatusBadge type="tindakLanjut" value={item.status_tindak_lanjut} /></dd>
               </div>
               <div>
-                <dt className="text-[#525c6a]">Pembayaran</dt>
+                <dt className="text-[#64748b]">Pembayaran</dt>
                 <dd className="mt-1"><StatusBadge type="pembayaran" value={item.status_pembayaran} /></dd>
               </div>
             </dl>
           </li>
         ))}
       </ul>
+
+      <div className="border-t border-[#eef0f6] bg-[#f9fafc]/80 px-5 py-3 text-[12.5px] text-[#64748b] tabular-nums sm:px-6">
+        Menampilkan <strong className="font-semibold text-[#111827]">{formatNumber(items.length)}</strong> dari{" "}
+        <strong className="font-semibold text-[#111827]">{formatNumber(totalMonitoring)}</strong> episode terbaru.
+      </div>
     </>
   );
 }
@@ -272,6 +268,8 @@ function Dashboard() {
   const [activeList, setActiveList] = useState(0);
   const dataRef = useRef(null);
   const tabRefs = useRef([]);
+  const pageRef = useRef(null);
+  const tabPanelRef = useRef(null);
 
   const fetchDashboard = useCallback(async () => {
     if (!dataRef.current) setLoading(true);
@@ -296,6 +294,9 @@ function Dashboard() {
     return () => clearTimeout(timer);
   }, [fetchDashboard]);
 
+  usePageMotion(pageRef, { key: loading ? "loading" : "ready", enabled: !loading && Boolean(data) });
+  useTabPanelMotion(tabPanelRef, activeList);
+
   const handleTabKeyDown = (event, index) => {
     let nextIndex;
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") nextIndex = (index + 1) % 2;
@@ -309,11 +310,10 @@ function Dashboard() {
 
   if (loading && !data) {
     return (
-      <div className="page-content space-y-5" aria-busy="true">
+      <div className="page-content space-y-6" aria-busy="true">
         <SectionSkeleton cards={4} />
         <SectionSkeleton cards={2} />
         <SectionSkeleton cards={1} rows={4} />
-        <SectionSkeleton cards={1} rows={5} />
       </div>
     );
   }
@@ -324,12 +324,12 @@ function Dashboard() {
         <MessageBar
           tone="danger"
           actions={
-            <button type="button" onClick={fetchDashboard} className="f2-btn f2-btn-secondary f2-btn-sm">
+            <button type="button" onClick={fetchDashboard} className="pm-btn pm-btn-secondary pm-btn-sm">
               <RefreshCw size={14} aria-hidden="true" /> Coba Lagi
             </button>
           }
         >
-          <strong className="font-semibold block">Ringkasan belum dapat dimuat</strong>
+          <strong className="font-semibold block">Dashboard belum dapat dimuat</strong>
           <span>{error}</span>
         </MessageBar>
       </div>
@@ -348,12 +348,12 @@ function Dashboard() {
     Number(monitoringSummary.totalRiwayatPengiriman || 0) > 0;
 
   return (
-    <div className="page-content space-y-6">
+    <div ref={pageRef} className="page-content space-y-10">
       {error && (
         <MessageBar
           tone="warning"
           actions={
-            <button type="button" onClick={fetchDashboard} className="f2-btn f2-btn-secondary f2-btn-sm">
+            <button type="button" onClick={fetchDashboard} className="pm-btn pm-btn-secondary pm-btn-sm">
               <RefreshCw size={13} aria-hidden="true" /> Coba Lagi
             </button>
           }
@@ -362,285 +362,259 @@ function Dashboard() {
         </MessageBar>
       )}
 
-      {/* 1. Data Pelanggan Aktif — Unified Hairline-Divided Metric Strip */}
+      {/* 1. Pelanggan Aktif — Airy Bento KPI Grid */}
       <section aria-labelledby="active-data-title">
         <SectionHeading
           id="active-data-title"
-          eyebrow="Data operasional"
-          title="Data Pelanggan Aktif"
-          description="Metrik berasal dari daftar pelanggan aktif dan antrean himbauan yang tersedia saat ini."
+          title="Pelanggan Aktif"
+          description="Dihitung dari daftar pelanggan yang sedang aktif saat ini."
         />
-        <div className="f2-metric-strip grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             title="Total Pelanggan Aktif"
             rawValue={tunggakan.length}
-            accent="#0f5499"
-            softBg="#ebf3fa"
+            accent="#4f46e5"
+            iconBg="#eef2ff"
+            iconColor="#4f46e5"
             icon={Users}
-            subtitle="Baris pelanggan terdaftar"
-            className="border-b border-[#e9ecf0] sm:border-r xl:border-b-0"
+            subtitle="Terdaftar di daftar aktif"
           />
           <SummaryCard
             title="Pelanggan Hari Ini"
             rawValue={pelangganHariIni.length}
-            accent="#0b5563"
-            softBg="#eaf5f7"
+            accent="#111827"
+            iconBg="#f0f9ff"
+            iconColor="#0284c7"
             icon={CalendarCheck}
-            subtitle="Input pada tanggal hari ini"
-            className="border-b border-[#e9ecf0] xl:border-b-0 xl:border-r"
+            subtitle="Masuk hari ini"
           />
           <SummaryCard
-            title="Total Tunggakan Aktif"
+            title="Total Tunggakan"
             rawValue={totalNominal}
-            accent="#a4161a"
-            softBg="#fdf1f1"
+            accent="#be123c"
+            iconBg="#fff1f2"
+            iconColor="#e11d48"
             icon={AlertCircle}
             isRupiah
-            subtitle={`${validNominalItems.length.toLocaleString("id-ID")} nominal tersedia`}
-            className="border-b border-[#e9ecf0] sm:border-b-0 sm:border-r"
+            subtitle={`${validNominalItems.length.toLocaleString("id-ID")} data bernominal`}
           />
           <SummaryCard
             title="Rata-rata Tunggakan"
             rawValue={Math.round(rataRata)}
-            accent="#374151"
-            softBg="#f3f4f6"
+            accent="#111827"
+            iconBg="#f5f3ff"
+            iconColor="#7c3aed"
             icon={TrendingUp}
             isRupiah
-            subtitle="Per pelanggan aktif bernominal"
+            subtitle="Per pelanggan aktif"
           />
         </div>
 
         {tunggakan.length === 0 && (
           <MessageBar
             tone="info"
-            className="mt-3"
+            className="mt-4"
             actions={
-              <Link className="f2-btn f2-btn-secondary f2-btn-sm" to="/pelanggan">
+              <Link className="pm-btn pm-btn-secondary pm-btn-sm" to="/pelanggan">
                 Buka Data Pelanggan <ArrowRight size={13} aria-hidden="true" />
               </Link>
             }
           >
-            Belum ada data pelanggan aktif. Nilai metrik aktif saat ini adalah nol.
+            Belum ada pelanggan aktif. Seluruh angka di atas bernilai nol.
           </MessageBar>
         )}
       </section>
 
-      {/* 2. Data Historis — 2-Panel Domain Ledger */}
-      <section aria-labelledby="history-title" className="space-y-3">
+      {/* 2. Riwayat Pengingat & Penanganan (Domain-Separated Bento Cards) */}
+      <section aria-labelledby="history-title" data-anim="panel">
         <SectionHeading
           id="history-title"
-          eyebrow="Data historis"
-          title="Monitoring Himbauan dan Tindak Lanjut"
-          description="Riwayat pengiriman WhatsApp dan pemantauan tetap tersimpan meskipun daftar pelanggan aktif dikosongkan."
+          title="Riwayat Pengingat & Penanganan"
+          description="Catatan ini tetap tersimpan meskipun daftar pelanggan aktif dikosongkan."
         />
 
         {!hasHistoricalRecords && (
-          <MessageBar tone="info">
-            Belum ada catatan monitoring atau pengiriman historis.
+          <MessageBar tone="info" className="mb-4">
+            Belum ada catatan pengiriman atau tindak lanjut tersimpan.
           </MessageBar>
         )}
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {/* Domain: Pengiriman WhatsApp */}
-          <article className="f2-panel flex h-full flex-col overflow-hidden">
-            <header className="flex items-center justify-between gap-3 border-b border-[#dde1e7] bg-[#f7f8fa] px-5 py-3">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#b8d2ec] bg-[#ebf3fa] text-[#0f5499]">
-                  <Send size={14} aria-hidden="true" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <article className="pm-card pm-card-interactive flex flex-col p-6 sm:p-7">
+            <header className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eef2ff] text-[#4f46e5]">
+                  <Send size={18} strokeWidth={1.85} aria-hidden="true" />
                 </span>
-                <h3 className="text-[13.5px] font-bold text-[#1b2028]">Pengiriman WhatsApp</h3>
+                <div>
+                  <h3 className="text-[15px] font-semibold text-[#111827]">Pengiriman WhatsApp</h3>
+                  <p className="text-[12px] text-[#64748b]">Seluruh percobaan pengiriman</p>
+                </div>
               </div>
-              <span className="rounded-[4px] border border-[#dde1e7] bg-white px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-[#525c6a]">
-                Historis
-              </span>
             </header>
 
-            <div className="flex flex-1 flex-col p-5">
-              <div className="pb-4 border-b border-[#e9ecf0]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.045em] text-[#525c6a]">
-                  Pelanggan Dihimbau
-                </p>
-                <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span className="text-[30px] font-bold tracking-[-0.025em] leading-none text-[#0f5499] tabular-nums">
-                    {formatNumber(monitoringSummary.totalPelangganDihimbau)}
-                  </span>
-                  <span className="text-[12.5px] font-medium text-[#525c6a]">pelanggan unik</span>
-                </div>
-              </div>
+            <div className="mt-6 flex flex-wrap items-baseline gap-2.5 pb-5 border-b border-[#eef0f6]">
+              <span className="text-[36px] font-semibold tracking-[-0.035em] leading-none text-[#4f46e5] tabular-nums">
+                {formatNumber(monitoringSummary.totalPelangganDihimbau)}
+              </span>
+              <span className="text-[13.5px] text-[#64748b]">pelanggan unik dihimbau</span>
+            </div>
 
-              <dl className="divide-y divide-[#e9ecf0]">
-                <div className="flex items-center justify-between gap-3 py-3">
-                  <dt className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-[#374151]">
-                    <CheckCircle2 size={15} className="shrink-0 text-[#0e6027]" aria-hidden="true" />
-                    <span>Pengiriman Berhasil</span>
-                  </dt>
-                  <dd className="shrink-0 text-right tabular-nums">
-                    <strong className="text-[16px] font-bold text-[#1b2028]">
-                      {formatNumber(monitoringSummary.totalPengirimanBerhasil)}
-                    </strong>
-                    <span className="ml-1.5 text-[11.5px] text-[#525c6a]">percobaan</span>
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-3 py-3">
-                  <dt className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-[#374151]">
-                    <XCircle size={15} className="shrink-0 text-[#a4161a]" aria-hidden="true" />
-                    <span>Pengiriman Gagal</span>
-                  </dt>
-                  <dd className="shrink-0 text-right tabular-nums">
-                    <strong className="text-[16px] font-bold text-[#1b2028]">
-                      {formatNumber(monitoringSummary.totalPengirimanGagal)}
-                    </strong>
-                    <span className="ml-1.5 text-[11.5px] text-[#525c6a]">percobaan</span>
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="mt-auto pt-3 border-t border-[#e9ecf0]">
-                <Link
-                  to="/riwayat"
-                  className="inline-flex min-h-[34px] items-center gap-1.5 text-[13px] font-semibold text-[#0f5499] hover:text-[#0b3f75] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5499]"
-                >
-                  Lihat Riwayat Pengiriman <ArrowRight size={14} aria-hidden="true" />
-                </Link>
+            <dl className="divide-y divide-[#eef0f6] my-1">
+              <div className="flex items-center justify-between gap-3 py-3.5">
+                <dt className="flex items-center gap-2.5 text-[13.5px] text-[#334155]">
+                  <CheckCircle2 size={16} className="text-[#10b981]" aria-hidden="true" />
+                  <span>Berhasil</span>
+                </dt>
+                <dd className="tabular-nums">
+                  <strong className="text-[17px] font-semibold text-[#111827]">
+                    {formatNumber(monitoringSummary.totalPengirimanBerhasil)}
+                  </strong>
+                  <span className="ml-1.5 text-[12px] text-[#64748b]">percobaan</span>
+                </dd>
               </div>
+              <div className="flex items-center justify-between gap-3 py-3.5">
+                <dt className="flex items-center gap-2.5 text-[13.5px] text-[#334155]">
+                  <XCircle size={16} className="text-[#f43f5e]" aria-hidden="true" />
+                  <span>Gagal</span>
+                </dt>
+                <dd className="tabular-nums">
+                  <strong className="text-[17px] font-semibold text-[#111827]">
+                    {formatNumber(monitoringSummary.totalPengirimanGagal)}
+                  </strong>
+                  <span className="ml-1.5 text-[12px] text-[#64748b]">percobaan</span>
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-auto pt-4 border-t border-[#eef0f6]">
+              <Link
+                to="/riwayat"
+                className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#4f46e5] hover:text-[#3730a3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4f46e5]"
+              >
+                Lihat Riwayat <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </div>
           </article>
 
-          {/* Domain: Penanganan Pelanggan */}
-          <article className="f2-panel flex h-full flex-col overflow-hidden">
-            <header className="flex items-center justify-between gap-3 border-b border-[#dde1e7] bg-[#f7f8fa] px-5 py-3">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#f5ce87] bg-[#fff6e5] text-[#8a4b00]">
-                  <ClipboardCheck size={14} aria-hidden="true" />
+          <article className="pm-card pm-card-interactive flex flex-col p-6 sm:p-7">
+            <header className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fffbeb] text-[#d97706]">
+                  <ClipboardCheck size={18} strokeWidth={1.85} aria-hidden="true" />
                 </span>
-                <h3 className="text-[13.5px] font-bold text-[#1b2028]">Penanganan Pelanggan</h3>
+                <div>
+                  <h3 className="text-[15px] font-semibold text-[#111827]">Penanganan Pelanggan</h3>
+                  <p className="text-[12px] text-[#64748b]">Status episode tindak lanjut</p>
+                </div>
               </div>
-              <span className="rounded-[4px] border border-[#dde1e7] bg-white px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-[#525c6a]">
-                Episode
-              </span>
             </header>
 
-            <div className="flex flex-1 flex-col p-5">
-              <div className="pb-4 border-b border-[#e9ecf0]">
-                <p className="text-[11px] font-bold uppercase tracking-[0.045em] text-[#525c6a]">
-                  Dalam Pemantauan
-                </p>
-                <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span className="text-[30px] font-bold tracking-[-0.025em] leading-none text-[#8a4b00] tabular-nums">
-                    {formatNumber(monitoringSummary.totalDalamPemantauan)}
-                  </span>
-                  <span className="text-[12.5px] font-medium text-[#525c6a]">episode</span>
-                </div>
-              </div>
-
-              <dl className="divide-y divide-[#e9ecf0]">
-                <div className="flex items-center justify-between gap-3 py-3">
-                  <dt className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-[#374151]">
-                    <ShieldCheck size={15} className="shrink-0 text-[#0e6027]" aria-hidden="true" />
-                    <span>Selesai / Lunas</span>
-                  </dt>
-                  <dd className="shrink-0 text-right tabular-nums">
-                    <strong className="text-[16px] font-bold text-[#1b2028]">
-                      {formatNumber(monitoringSummary.totalSelesaiAtauLunas)}
-                    </strong>
-                    <span className="ml-1.5 text-[11.5px] text-[#525c6a]">episode</span>
-                  </dd>
-                </div>
-              </dl>
-
-              <p className="py-2 text-[12px] text-[#525c6a]">
-                Jumlah episode tidak digabungkan menjadi persentase karena memiliki satuan dan predikat berbeda.
-              </p>
-
-              <div className="mt-auto pt-3 border-t border-[#e9ecf0]">
-                <Link
-                  to="/tindak-lanjut"
-                  className="inline-flex min-h-[34px] items-center gap-1.5 text-[13px] font-semibold text-[#0f5499] hover:text-[#0b3f75] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5499]"
-                >
-                  Buka Tindak Lanjut <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
+            <div className="mt-6 flex flex-wrap items-baseline gap-2.5 pb-5 border-b border-[#eef0f6]">
+              <span className="text-[36px] font-semibold tracking-[-0.035em] leading-none text-[#d97706] tabular-nums">
+                {formatNumber(monitoringSummary.totalDalamPemantauan)}
+              </span>
+              <span className="text-[13.5px] text-[#64748b]">episode dalam pemantauan</span>
             </div>
-          </article>
-        </div>
-      </section>
 
-      {/* 3. Pemantauan Terbaru */}
-      <section aria-labelledby="recent-title" className="f2-panel overflow-hidden">
-        <div className="f2-panel-header">
-          <div>
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#0f5499]">
-              Monitoring
-            </div>
-            <h2 id="recent-title" className="text-[14.5px] font-bold text-[#1b2028]">
-              Pemantauan Tindak Lanjut Terbaru
-            </h2>
-            <p className="mt-0.5 text-[12px] text-[#525c6a]">
-              Nilai tunggakan merupakan snapshot yang tercatat pada episode tindak lanjut.
+            <dl className="divide-y divide-[#eef0f6] my-1">
+              <div className="flex items-center justify-between gap-3 py-3.5">
+                <dt className="flex items-center gap-2.5 text-[13.5px] text-[#334155]">
+                  <ShieldCheck size={16} className="text-[#10b981]" aria-hidden="true" />
+                  <span>Selesai / Lunas</span>
+                </dt>
+                <dd className="tabular-nums">
+                  <strong className="text-[17px] font-semibold text-[#111827]">
+                    {formatNumber(monitoringSummary.totalSelesaiAtauLunas)}
+                  </strong>
+                  <span className="ml-1.5 text-[12px] text-[#64748b]">episode</span>
+                </dd>
+              </div>
+            </dl>
+
+            <p className="py-2 text-[12.5px] text-[#64748b] leading-relaxed">
+              Angka ini memiliki satuan berbeda sehingga tidak digabung menjadi persentase.
             </p>
-          </div>
-          <Link className="f2-btn f2-btn-secondary f2-btn-sm" to="/tindak-lanjut">
-            Semua Tindak Lanjut <ArrowRight size={13} aria-hidden="true" />
-          </Link>
+
+            <div className="mt-auto pt-4 border-t border-[#eef0f6]">
+              <Link
+                to="/tindak-lanjut"
+                className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#4f46e5] hover:text-[#3730a3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4f46e5]"
+              >
+                Buka Tindak Lanjut <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </article>
         </div>
-        <RecentMonitoring items={recentMonitoring} totalMonitoring={monitoringSummary.totalMonitoring} />
       </section>
 
-      {/* 4. Analisis Tunggakan (Chart) */}
-      <section aria-labelledby="chart-title" className="min-w-0">
+      {/* 3. Tindak Lanjut Terbaru */}
+      <section aria-labelledby="recent-title" data-anim="reveal">
+        <SectionHeading
+          id="recent-title"
+          title="Tindak Lanjut Terbaru"
+          description="Nominal tunggakan sesuai data saat episode dibuat."
+          actions={
+            <Link className="pm-btn pm-btn-secondary pm-btn-sm" to="/tindak-lanjut">
+              Lihat Semua <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          }
+        />
+        <div className="pm-card overflow-hidden">
+          <RecentMonitoring items={recentMonitoring} totalMonitoring={monitoringSummary.totalMonitoring} />
+        </div>
+      </section>
+
+      {/* 4. Grafik Tunggakan */}
+      <section aria-labelledby="chart-title" data-anim="reveal" className="min-w-0">
         <SectionHeading
           id="chart-title"
-          eyebrow="Analisis"
           title="Analisis Tunggakan"
-          description="Peringkat pelanggan berdasarkan total tunggakan yang tersedia."
+          description="Urutan pelanggan dengan total tunggakan tertinggi."
         />
         {tunggakan.length > 0 ? (
           <TunggakanChart data={tunggakan} />
         ) : (
-          <div className="f2-panel px-4 py-8 text-center text-[13px] text-[#525c6a]">
-            Belum ada data untuk analisis tunggakan.
+          <div className="pm-card px-6 py-12 text-center text-[13.5px] text-[#64748b]">
+            Belum ada data untuk ditampilkan dalam grafik.
           </div>
         )}
       </section>
 
-      {/* 5. Daftar Pelanggan (Unified Fluent 2 Pivot Tabs + DataGrid) */}
-      <section aria-labelledby="customer-lists-title" className="min-w-0">
+      {/* 5. Daftar Pelanggan (Segmented Tabs) */}
+      <section aria-labelledby="customer-lists-title" data-anim="reveal" className="min-w-0">
         <SectionHeading
           id="customer-lists-title"
-          eyebrow="Daftar record"
           title="Daftar Pelanggan"
-          description="Cari, urutkan, dan periksa record pelanggan aktif pada satu tampilan."
+          actions={
+            <div role="tablist" aria-label="Daftar pelanggan dashboard" className="pm-tabs max-w-full min-w-0">
+              {["Pelanggan Hari Ini", "Prioritas Tunggakan"].map((label, index) => (
+                <button
+                  key={label}
+                  ref={(node) => {
+                    tabRefs.current[index] = node;
+                  }}
+                  id={`dashboard-list-tab-${index}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeList === index}
+                  aria-controls={`dashboard-list-panel-${index}`}
+                  tabIndex={activeList === index ? 0 : -1}
+                  onClick={() => setActiveList(index)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                  className="pm-tab"
+                >
+                  {label}
+                  <span className="rounded-full bg-[#eff1f7] px-2 py-0.5 font-mono text-[11px] font-medium text-[#475569] tabular-nums">
+                    {index === 0 ? pelangganHariIni.length : tunggakan.length}
+                  </span>
+                </button>
+              ))}
+            </div>
+          }
         />
-        <div className="f2-panel overflow-hidden">
-          <div
-            role="tablist"
-            aria-label="Daftar pelanggan dashboard"
-            className="f2-pivot-bar bg-[#f7f8fa] px-3 sm:px-4"
-          >
-            {["Pelanggan Hari Ini", "Prioritas Tunggakan"].map((label, index) => (
-              <button
-                key={label}
-                ref={(node) => {
-                  tabRefs.current[index] = node;
-                }}
-                id={`dashboard-list-tab-${index}`}
-                type="button"
-                role="tab"
-                aria-selected={activeList === index}
-                aria-controls={`dashboard-list-panel-${index}`}
-                tabIndex={activeList === index ? 0 : -1}
-                onClick={() => setActiveList(index)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className="f2-pivot-tab"
-              >
-                {label}
-                <span className="rounded-[4px] border border-[#dde1e7] bg-white px-1.5 py-[1px] font-mono text-[11px] font-semibold text-[#525c6a] tabular-nums">
-                  {index === 0 ? pelangganHariIni.length : tunggakan.length}
-                </span>
-              </button>
-            ))}
-          </div>
 
+        <div ref={tabPanelRef} className="pm-card overflow-hidden">
           <div
             id="dashboard-list-panel-0"
             role="tabpanel"
@@ -655,7 +629,7 @@ function Dashboard() {
               data={pelangganHariIni}
               searchableKeys={["nama", "alamat"]}
               searchPlaceholder="Cari nama atau alamat..."
-              emptyText="Tidak ada data pelanggan hari ini"
+              emptyText="Belum ada pelanggan yang masuk hari ini"
             />
           </div>
           <div
